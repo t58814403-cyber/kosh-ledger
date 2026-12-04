@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style></head><body>
-<title>Kosh Ledger</title>
+<title>Account Ledger</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -40,6 +40,8 @@ button{cursor:pointer;background:none;border:0}
 #app{max-width:560px;margin:0 auto;padding-block:14px 120px;display:flex;flex-direction:column;gap:18px}
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brandrow{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;flex:none}
 .brand{display:flex;flex-direction:column}
 .brand small{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
 .brand b{font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1}
@@ -187,7 +189,7 @@ button{cursor:pointer;background:none;border:0}
 
 <div id="app">
   <header class="top">
-    <div class="brand"><small id="greet">Good evening</small><b>Kosh <i>Ledger</i></b></div>
+    <div class="brandrow"><svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="26" fill="var(--surface-2)"/><rect x="28" y="52" width="12" height="22" rx="3" fill="var(--accent)" opacity=".55"/><rect x="48" y="40" width="12" height="34" rx="3" fill="var(--accent)" opacity=".8"/><rect x="68" y="28" width="12" height="46" rx="3" fill="var(--accent)"/><rect x="24" y="80" width="60" height="3.5" rx="1.75" fill="var(--accent)"/><rect x="24" y="86.5" width="60" height="3.5" rx="1.75" fill="var(--accent)"/></svg><div class="brand"><small id="greet">Good evening</small><b>Account <i>Ledger</i></b></div></div>
     <button class="iconbtn" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <main id="view"></main>
@@ -209,7 +211,7 @@ button{cursor:pointer;background:none;border:0}
 </div>
 
 <div id="lock" hidden>
-  <div class="eyebrow">Kosh Ledger is locked</div>
+  <div class="eyebrow">Account Ledger is locked</div>
   <h1>Enter PIN</h1>
   <div class="pins" id="pinDots"><i></i><i></i><i></i><i></i></div>
   <p class="err" id="pinErr"></p>
@@ -421,7 +423,7 @@ function insights(){const out=[];const[f,t]=range("month");const cur=totals(f,t)
   const bt=Object.values(S.budgets).reduce((a,c)=>a+(+c||0),0);
   if(bt>0){const bs=Object.keys(S.budgets).reduce((a,c)=>a+(cur.byCat[c]||0),0);const left=bt-bs;const dl=dim-day+1;
     out.push({tone:left>0?"good":"bad",title:left>0?`Safe to spend: ${fmt(Math.floor(left/dl))} a day`:"Budgets are used up",body:left>0?`Across your budgeted categories, ${fmt(left)} is left for ${dl} days.`:`You're ${fmt(-left)} past your combined budgets.`})}
-  if(!out.length)out.push({tone:"info",title:"Add a few transactions",body:"Kosh studies your spending to spot patterns, budget risks and unusual payments."});
+  if(!out.length)out.push({tone:"info",title:"Add a few transactions",body:"Ledger AI studies your spending to spot patterns, budget risks and unusual payments."});
   return out}
 
 /* ---------- render ---------- */
@@ -446,7 +448,7 @@ function txRow(t){const a=accById(t.accountId),b=accById(t.toAccountId);
   const ini=(t.type==="transfer"?"⇄":(t.category||"?").split(/\s|&/).filter(Boolean).map(w=>w[0]).join("").slice(0,2));
   return`<button class="tx" data-act="edittx" data-id="${t.id}"><span class="ic"${a?` style="color:var(${SW[a.color||0]})"`:""}>${esc(ini)}</span><span class="m"><b>${esc(title)}</b><span>${esc(sub)} · ${niceDate(t.date)}</span></span><span class="a num ${t.type==="income"?"pos":t.type==="expense"?"":""}">${signed(t.amount,t.type)}</span></button>`}
 function accTile(a,b){return`<button class="acc" data-act="account" data-id="${a.id}"><span class="t"><span class="dot" style="background:var(${SW[a.color||0]})"></span>${esc(a.type)}</span><span class="n">${esc(a.name)}</span><span class="b num ${b[a.id]<0?"neg":""}">${fmt(b[a.id])}</span></button>`}
-function aiCard(full){const ins=insights();return`<section class="ai"><div class="ai-h"><span class="spark-ic"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg></span>Kosh AI</div>
+function aiCard(full){const ins=insights();return`<section class="ai"><div class="ai-h"><span class="spark-ic"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg></span>Ledger AI</div>
   <form class="ask" data-form="ask"><input id="askIn" placeholder="Ask: how much on food this month?" autocomplete="off" aria-label="Ask about your money"><button type="submit">Ask</button></form>
   <div class="qs">${["Food spend this month","Biggest expense last month","Profit this FY","Balance in Cash"].map(q=>`<button data-act="q" data-q="${q}">${q}</button>`).join("")}</div>
   <div class="answer" id="answer"${lastAnswer?"":" hidden"}>${lastAnswer}</div>
@@ -500,7 +502,7 @@ function vInsights(){const[f,t,label]=range(IP);const r=totals(f,t);const cats=O
   <section class="card"><div class="sec-h"><h2>Last 6 months</h2></div>${barChart()}<div class="legend"><span><i style="background:var(--pos)"></i>Income</span><span><i style="background:var(--neg)"></i>Expenses</span></div></section>
   <section class="card"><div class="sec-h"><h2>Where it went</h2></div>${cats.length?cats.map(([c,v])=>`<div class="catrow"><b>${esc(c)}</b><span class="num">${fmt(v)} · ${Math.round(v/r.exp*100)}%</span><div class="bar"><i style="width:${(v/cats[0][1]*100).toFixed(1)}%"></i></div></div>`).join(""):`<p class="hint">No expenses ${esc(label)}.</p>`}
    ${incs.length?`<div class="eyebrow" style="margin-top:6px">Income sources</div>`+incs.map(([c,v])=>`<div class="kv"><span>${esc(c)}</span><b class="num pos">${fmt(v)}</b></div>`).join(""):""}</section>
-  <section class="card"><div class="sec-h"><h2>Monthly budgets</h2><button data-act="budgets">Edit</button></div>${bud.length?bud.map(([c,lim])=>{const s=mc.byCat[c]||0;return`<div class="catrow"><b>${esc(c)}</b><span class="num">${fmt(s)} of ${fmt(lim)}</span><div class="bar"><i class="${s>lim?"over":""}" style="width:${Math.min(100,s/lim*100).toFixed(1)}%"></i></div></div>`}).join(""):`<p class="hint">Set limits for categories and Kosh will warn you before you cross them.</p>`}</section>
+  <section class="card"><div class="sec-h"><h2>Monthly budgets</h2><button data-act="budgets">Edit</button></div>${bud.length?bud.map(([c,lim])=>{const s=mc.byCat[c]||0;return`<div class="catrow"><b>${esc(c)}</b><span class="num">${fmt(s)} of ${fmt(lim)}</span><div class="bar"><i class="${s>lim?"over":""}" style="width:${Math.min(100,s/lim*100).toFixed(1)}%"></i></div></div>`}).join(""):`<p class="hint">Set limits for categories and Ledger AI will warn you before you cross them.</p>`}</section>
   ${aiCard(true)}`}
 
 /* ---------- sheets ---------- */
@@ -513,7 +515,7 @@ function accOptions(sel,excl){return S.accounts.filter(a=>a.id!==excl).map(a=>`<
 function txSheet(tx){if(!S.accounts.length){openSheet(`<div class="sheet-head"><h2>Add an account first</h2><button class="iconbtn" data-act="close" aria-label="Close">✕</button></div><p class="hint">Transactions belong to an account, such as your bank, cash or a card.</p><button class="primary" data-act="newacc">Add account</button>`);return}
   F=tx?Object.assign({catManual:true},tx):{type:"expense",amount:"",accountId:S.accounts[0].id,toAccountId:(S.accounts[1]||{}).id||"",category:"",date:today(),note:"",catManual:false};
   openSheet(`<div class="sheet-head"><h2>${tx?"Edit transaction":"New transaction"}</h2><button class="iconbtn" data-act="close" aria-label="Close">✕</button></div>
-  ${tx?"":`<div class="smart"><label for="smartIn">✦ Smart entry</label><input id="smartIn" placeholder="Spent 450 on dinner from cash yesterday" autocomplete="off"><p class="hint" id="smartHint">Type it the way you'd say it. Kosh fills the form for you.</p></div>`}
+  ${tx?"":`<div class="smart"><label for="smartIn">✦ Smart entry</label><input id="smartIn" placeholder="Spent 450 on dinner from cash yesterday" autocomplete="off"><p class="hint" id="smartHint">Type it the way you'd say it. Ledger AI fills the form for you.</p></div>`}
   <div class="seg" id="seg">${["expense","income","transfer"].map(k=>`<button data-act="settype" data-v="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div>
   <label class="amt"><span>${esc(setFmt.sym)}</span><input id="fAmt" inputmode="decimal" placeholder="0" aria-label="Amount"></label>
   <div class="row2" id="accRow"><div class="field"><label for="fAcc" id="fAccL">Account</label><select id="fAcc">${accOptions()}</select></div><div class="field"><label for="fDate">Date</label><input type="date" id="fDate"></div></div>
@@ -566,7 +568,7 @@ function settingsSheet(){const json=JSON.stringify(S);
   openSheet(`<div class="sheet-head"><h2>Settings</h2><button class="iconbtn" data-act="close" aria-label="Close">✕</button></div>
   <div class="setgroup"><h3>Profile</h3><div class="row2"><div class="field"><label for="sName">Your name</label><input id="sName" value="${esc(S.settings.name)}" placeholder="Optional"></div>
    <div class="field"><label for="sCur">Currency</label><select id="sCur">${["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY"].map(c=>`<option${c===S.settings.currency?" selected":""}>${c}</option>`).join("")}</select></div></div><button class="ghost" data-act="saveprof">Save profile</button></div>
-  <div class="setgroup"><h3>App lock</h3><p>${S.settings.pinHash?"A PIN is set. Kosh asks for it every time the app opens.":"Protect your ledger with a 4-digit PIN."}</p>
+  <div class="setgroup"><h3>App lock</h3><p>${S.settings.pinHash?"A PIN is set. The app asks for it every time the app opens.":"Protect your ledger with a 4-digit PIN."}</p>
    <div class="field"><label for="sPin">${S.settings.pinHash?"New PIN":"PIN"}</label><input id="sPin" type="password" inputmode="numeric" maxlength="4" placeholder="4 digits"></div>
    <div class="btnrow"><button class="ghost" data-act="setpin">${S.settings.pinHash?"Change PIN":"Set PIN"}</button>${S.settings.pinHash?`<button class="danger" data-act="rmpin">Remove PIN</button>`:""}</div></div>
   <div class="setgroup"><h3>Backup</h3><p>Your data stays on this device. Copy or share this backup and keep it somewhere safe.</p>
@@ -617,8 +619,8 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
     case"setpin":{const p=$("#sPin").value;if(!/^\d{4}$/.test(p)){toast("PIN must be 4 digits");break}S.settings.pinHash=hash("kosh:"+p);save();settingsSheet();toast("PIN set");break}
     case"rmpin":delete S.settings.pinHash;save();settingsSheet();toast("PIN removed");break;
     case"copybk":{const ta=$("#bk");const done=()=>toast("Backup copied");try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();toast("Selected. Long-press to copy")})}catch(err){ta.select();toast("Selected. Long-press to copy")}break}
-    case"sharebk":{const txt=JSON.stringify(S);if(window.KoshAndroid&&KoshAndroid.saveBackup){KoshAndroid.saveBackup("kosh-backup-"+today()+".json",txt)}else{$("#bk").select();toast("Selected. Copy it and keep it safe")}break}
-    case"restore":{const raw=$("#rs").value.trim();try{const d=JSON.parse(raw);if(!d||!Array.isArray(d.accounts)||!Array.isArray(d.txns))throw 0;const pin=S.settings.pinHash;S=norm(d);if(pin&&!S.settings.pinHash)S.settings.pinHash=pin;save();closeSheet();render();toast("Backup restored")}catch(err){$("#rsErr").textContent="That doesn't look like a Kosh backup. Paste the full text you copied."}break}
+    case"sharebk":{const txt=JSON.stringify(S);if(window.KoshAndroid&&KoshAndroid.saveBackup){KoshAndroid.saveBackup("account-ledger-backup-"+today()+".json",txt)}else{$("#bk").select();toast("Selected. Copy it and keep it safe")}break}
+    case"restore":{const raw=$("#rs").value.trim();try{const d=JSON.parse(raw);if(!d||!Array.isArray(d.accounts)||!Array.isArray(d.txns))throw 0;const pin=S.settings.pinHash;S=norm(d);if(pin&&!S.settings.pinHash)S.settings.pinHash=pin;save();closeSheet();render();toast("Backup restored")}catch(err){$("#rsErr").textContent="That doesn't look like an Account Ledger backup. Paste the full text you copied."}break}
     case"loadsample":confirmSheet("Load sample data?","This replaces your current accounts and transactions with examples.","Load sample",()=>{const pin=S.settings.pinHash;S=seed();if(pin)S.settings.pinHash=pin;save()});break;
     case"wipe":confirmSheet("Erase everything?","All accounts, transactions and budgets on this device will be deleted. Copy a backup first if you might need it.","Erase",()=>{S={accounts:[],txns:[],budgets:{},settings:{currency:S.settings.currency,name:S.settings.name,pinHash:S.settings.pinHash}};save()});break;
     case"fresh":confirmSheet("Start with your own data?","The sample accounts and transactions will be removed so you can add your own.","Start fresh",()=>{S={accounts:[],txns:[],budgets:{},settings:{currency:S.settings.currency,name:S.settings.name,pinHash:S.settings.pinHash}};save()});break;
@@ -628,7 +630,7 @@ document.addEventListener("input",e=>{const id=e.target.id;
   if(id==="q"){AF.q=e.target.value;renderActList()}
   else if(id==="smartIn"){readForm();const r=parseSmart(e.target.value);const keep=F.note;Object.assign(F,r);if(r.category)F.catManual=false;if(!r.note)F.note=keep;syncForm();
     const parts=[];if(r.type)parts.push(r.type);if(r.amount)parts.push(fmt(r.amount));if(r.accountId)parts.push(accById(r.accountId).name+(r.toAccountId?" → "+accById(r.toAccountId).name:""));if(r.category)parts.push(r.category);if(r.date)parts.push(niceDate(r.date));
-    $("#smartHint").textContent=parts.length?"✓ Understood: "+parts.join(" · "):"Type it the way you'd say it. Kosh fills the form for you."}
+    $("#smartHint").textContent=parts.length?"✓ Understood: "+parts.join(" · "):"Type it the way you'd say it. Ledger AI fills the form for you."}
   else if(id==="fNote"&&F&&!F.catManual&&F.type!=="transfer"){const c=guessCategory(e.target.value,F.type);if(c&&c!==F.category){F.category=c;renderCats()}}});
 document.addEventListener("change",e=>{if(e.target.id==="afAcc"){AF.acc=e.target.value;renderActList()}
   if(e.target.id==="rsFile"&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$("#rs").value=r.result;$("#rsErr").textContent="File loaded. Tap Restore backup."};r.readAsText(e.target.files[0])}});

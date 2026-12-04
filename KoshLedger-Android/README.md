@@ -1,4 +1,4 @@
-# Kosh Ledger (Android)
+# Account Ledger (Android)
 
 Personal money ledger: accounts, transactions, combined balance, profit & loss,
 budgets, on-device smart entry and insights, PIN lock, backups. All data stays on your phone.
@@ -7,7 +7,7 @@ budgets, on-device smart entry and insights, PIN lock, backups. All data stays o
 1. Create a free GitHub account and a new **private** repository.
 2. Upload everything in this folder (keep the `.github` folder; on github.com use "Add file > Upload files" and drag the whole folder contents in).
 3. Open the **Actions** tab. The "Build APK" job runs on its own (about 3–5 minutes).
-4. Open the finished run, download **KoshLedger-apk**, unzip it and copy `KoshLedger.apk` to your phone.
+4. Open the finished run, download **app-debug.apk**, unzip it and copy `app-debug.apk` to your phone.
 5. Tap it and allow "Install unknown apps" when Android asks.
 
 ## Or build with Android Studio
