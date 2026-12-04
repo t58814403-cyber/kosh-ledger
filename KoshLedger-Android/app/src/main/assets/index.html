@@ -223,6 +223,7 @@ button{cursor:pointer;background:none;border:0}
 (function(){
 "use strict";
 const KEY="kosh.ledger.v1";
+const APP_VERSION="1.2";
 const CATS={
   expense:["Food & Dining","Groceries","Transport","Fuel","Shopping","Bills & Utilities","Rent","Entertainment","Health","Education","Travel","EMI & Loans","Investments","Other"],
   income:["Salary","Business","Freelance","Interest","Refund","Gift","Other Income"]
@@ -578,6 +579,7 @@ function settingsSheet(){const json=JSON.stringify(S);
    <div class="field"><textarea id="rs" placeholder='Paste backup text here' aria-label="Backup to restore"></textarea></div>
    <div class="field"><label for="rsFile">Or pick a file</label><input type="file" id="rsFile" accept=".json,.txt,application/json,text/plain"></div>
    <p class="err" id="rsErr"></p><button class="ghost" data-act="restore">Restore backup</button></div>
+  <div class="setgroup"><h3>About</h3><p>Account Ledger version ${APP_VERSION}. ${window.KoshAndroid?"Updates install by themselves when you open the app with internet on.":""}</p></div>
   <div class="setgroup"><h3>Data</h3><div class="btnrow"><button class="ghost" data-act="loadsample">Load sample data</button><button class="danger" data-act="wipe">Erase everything</button></div></div>`)}
 
 /* ---------- lock ---------- */
@@ -636,6 +638,7 @@ document.addEventListener("change",e=>{if(e.target.id==="afAcc"){AF.acc=e.target
   if(e.target.id==="rsFile"&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$("#rs").value=r.result;$("#rsErr").textContent="File loaded. Tap Restore backup."};r.readAsText(e.target.files[0])}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["home","accounts","activity","insights"].includes(h)&&h!==tab){tab=h;render()}});
+window.ledgerUpdateReady=function(v){const t=$("#toast");t.innerHTML="New version ready. <u>Tap to update</u>";t.hidden=false;clearTimeout(toast.t);t.style.cursor="pointer";t.onclick=()=>{try{KoshAndroid.reload()}catch(e){location.reload()}}};
 window.koshBack=function(){if(!$("#sheet").hidden){closeSheet();return true}if(tab!=="home"){go("home");return true}return false};
 
 const h0=location.hash.slice(1);if(["home","accounts","activity","insights"].includes(h0))tab=h0;

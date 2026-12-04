@@ -15,13 +15,28 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
+    // The app screens live here. Changes pushed to GitHub reach the phone automatically.
+    private static final String LIVE_URL =
+            "https://raw.githubusercontent.com/t58814403-cyber/kosh-ledger/main/web/index.html";
+    // Fixed origin so saved data stays put no matter where the screens came from.
+    private static final String BASE_URL = "https://account-ledger.app/";
+    private static final String MARKER = "<title>Account Ledger</title>";
+    private static final int PICK_FILE = 42;
+
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
-    private static final int PICK_FILE = 42;
+    private String currentHtml = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,15 +47,14 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
-        s.setAllowFileAccess(true);
         s.setTextZoom(100);
         web.setBackgroundColor(0xFF0d1217);
         web.addJavascriptInterface(new Bridge(), "KoshAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
-                if (url.startsWith("file:")) return false;
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                if (url.startsWith(BASE_URL)) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
                 return true;
             }
         });
@@ -56,8 +70,50 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl("file:///android_asset/index.html");
+        showLatest();
+        checkForUpdate();
+    }
+
+    private File liveFile() { return new File(getFilesDir(), "live.html"); }
+
+    private void showLatest() {
+        String html = null;
+        try {
+            File f = liveFile();
+            if (f.exists()) html = read(new FileInputStream(f));
+        } catch (Exception ignored) { }
+        if (html == null || !html.contains(MARKER)) {
+            try { html = read(getAssets().open("index.html")); } catch (Exception e) { html = "<p>Could not load the app.</p>"; }
+        }
+        currentHtml = html;
+        web.loadDataWithBaseURL(BASE_URL, html, "text/html", "utf-8", null);
+    }
+
+    private void checkForUpdate() {
+        new Thread(() -> {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(LIVE_URL + "?t=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(15000);
+                c.setUseCaches(false);
+                if (c.getResponseCode() != 200) return;
+                String html = read(c.getInputStream());
+                if (!html.contains(MARKER) || html.equals(currentHtml)) return;
+                try (FileOutputStream os = new FileOutputStream(liveFile())) {
+                    os.write(html.getBytes(StandardCharsets.UTF_8));
+                }
+                runOnUiThread(() -> web.evaluateJavascript("window.ledgerUpdateReady && window.ledgerUpdateReady()", null));
+            } catch (Exception ignored) { }
+        }).start();
+    }
+
+    private static String read(InputStream in) throws Exception {
+        try (InputStream is = in; ByteArrayOutputStream bo = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = is.read(buf)) > 0) bo.write(buf, 0, n);
+            return bo.toString("UTF-8");
+        }
     }
 
     @Override
@@ -70,9 +126,6 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-
-    @Override
     public void onBackPressed() {
         web.evaluateJavascript("window.koshBack && window.koshBack()", value -> {
             if (!"true".equals(value)) MainActivity.super.onBackPressed();
@@ -81,9 +134,13 @@ public class MainActivity extends Activity {
 
     class Bridge {
         @JavascriptInterface
+        public void reload() {
+            runOnUiThread(MainActivity.this::showLatest);
+        }
+
+        @JavascriptInterface
         public void saveBackup(String name, String text) {
             runOnUiThread(() -> {
-                boolean saved = false;
                 if (Build.VERSION.SDK_INT >= 29) {
                     try {
                         ContentValues cv = new ContentValues();
@@ -95,7 +152,6 @@ public class MainActivity extends Activity {
                             try (OutputStream os = getContentResolver().openOutputStream(uri)) {
                                 os.write(text.getBytes(StandardCharsets.UTF_8));
                             }
-                            saved = true;
                             Toast.makeText(MainActivity.this, "Backup saved to Downloads/" + name, Toast.LENGTH_LONG).show();
                         }
                     } catch (Exception ignored) { }

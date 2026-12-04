@@ -1,5 +1,12 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'KoshLedger-Android/**'
+      - '.github/workflows/**'
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,8 +22,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Bundle latest screens as offline fallback
+        run: cp ../web/index.html app/src/main/assets/index.html
       - run: gradle assembleDebug --no-daemon
+      - run: cp app/build/outputs/apk/debug/app-debug.apk AccountLedger.apk
       - uses: actions/upload-artifact@v4
         with:
           name: KoshLedger-apk
-          path: KoshLedger-Android/app/build/outputs/apk/debug/app-debug.apk
+          path: KoshLedger-Android/AccountLedger.apk
+      - name: Publish as latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Account Ledger build ${{ github.run_number }}
+          files: KoshLedger-Android/AccountLedger.apk
+          make_latest: true
