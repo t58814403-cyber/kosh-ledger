@@ -182,6 +182,8 @@ button{cursor:pointer;background:none;border:0}
 .pins i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted)}
 .pins i.on{background:var(--accent);border-color:var(--accent)}
 .keys{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.keys .fp{color:var(--accent)} .keys .fp svg{width:30px;height:30px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}.toggle small{color:var(--muted)}.toggle input{width:44px;height:24px;accent-color:var(--accent);flex:none}
 .keys button{height:72px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:24px;font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:70;max-width:calc(100% - 32px)}
 @media (prefers-reduced-motion: reduce){.sheet{animation:none}}
@@ -223,7 +225,7 @@ button{cursor:pointer;background:none;border:0}
 (function(){
 "use strict";
 const KEY="kosh.ledger.v1";
-const APP_VERSION="1.2";
+const APP_VERSION="1.3";
 const CATS={
   expense:["Food & Dining","Groceries","Transport","Fuel","Shopping","Bills & Utilities","Rent","Entertainment","Health","Education","Travel","EMI & Loans","Investments","Other"],
   income:["Salary","Business","Freelance","Interest","Refund","Gift","Other Income"]
@@ -571,7 +573,8 @@ function settingsSheet(){const json=JSON.stringify(S);
    <div class="field"><label for="sCur">Currency</label><select id="sCur">${["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY"].map(c=>`<option${c===S.settings.currency?" selected":""}>${c}</option>`).join("")}</select></div></div><button class="ghost" data-act="saveprof">Save profile</button></div>
   <div class="setgroup"><h3>App lock</h3><p>${S.settings.pinHash?"A PIN is set. The app asks for it every time the app opens.":"Protect your ledger with a 4-digit PIN."}</p>
    <div class="field"><label for="sPin">${S.settings.pinHash?"New PIN":"PIN"}</label><input id="sPin" type="password" inputmode="numeric" maxlength="4" placeholder="4 digits"></div>
-   <div class="btnrow"><button class="ghost" data-act="setpin">${S.settings.pinHash?"Change PIN":"Set PIN"}</button>${S.settings.pinHash?`<button class="danger" data-act="rmpin">Remove PIN</button>`:""}</div></div>
+   <div class="btnrow"><button class="ghost" data-act="setpin">${S.settings.pinHash?"Change PIN":"Set PIN"}</button>${S.settings.pinHash?`<button class="danger" data-act="rmpin">Remove PIN</button>`:""}</div>
+   ${bioAvailable()?(S.settings.pinHash?`<label class="toggle" for="sBio"><span><b>Unlock with fingerprint</b><br><small>Your PIN still works as a backup.</small></span><input type="checkbox" id="sBio"${S.settings.bio?" checked":""}></label>`:`<p>Set a PIN first to turn on fingerprint unlock.</p>`):""}</div>
   <div class="setgroup"><h3>Backup</h3><p>Your data stays on this device. Copy or share this backup and keep it somewhere safe.</p>
    <div class="field"><textarea id="bk" readonly aria-label="Backup data">${esc(json)}</textarea></div>
    <div class="btnrow"><button class="ghost" data-act="copybk">Copy backup</button><button class="ghost" data-act="sharebk">Share / save</button></div></div>
@@ -585,7 +588,15 @@ function settingsSheet(){const json=JSON.stringify(S);
 /* ---------- lock ---------- */
 let pinBuf="";
 function showLock(){$("#lock").hidden=false;pinBuf="";drawPin();
-  $("#keys").innerHTML=[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button data-pin="${k}" aria-label="${k==="⌫"?"Delete":k}">${k}</button>`).join("")}
+  const bio=S.settings.bio&&bioAvailable();
+  $("#keys").innerHTML=[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?(bio?`<button data-act="bio" aria-label="Unlock with fingerprint" class="fp">${FP_SVG}</button>`:"<span></span>"):`<button data-pin="${k}" aria-label="${k==="⌫"?"Delete":k}">${k}</button>`).join("");
+  if(bio)setTimeout(askBio,300)}
+const FP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11v3a6 6 0 0 1-1.5 4"/><path d="M8.5 9.5A4 4 0 0 1 16 11v2.5a9 9 0 0 1-.8 3.7"/><path d="M5.5 15.5A9 9 0 0 0 6 11a6 6 0 0 1 10.5-4"/><path d="M19 9.5c.3.8.5 1.6.5 2.5v1"/><path d="M4 8a9 9 0 0 1 13-3.5"/></svg>';
+function bioAvailable(){try{return!!(window.KoshAndroid&&KoshAndroid.canUseBiometric&&KoshAndroid.canUseBiometric())}catch(e){return false}}
+function askBio(){if($("#lock").hidden)return;try{KoshAndroid.authenticate()}catch(e){}}
+window.ledgerBioResult=function(ok){if(ok){$("#lock").hidden=true;$("#pinErr").textContent="";pinBuf="";drawPin()}};
+let hiddenAt=0;
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hiddenAt=Date.now();else if(S.settings.pinHash&&hiddenAt&&Date.now()-hiddenAt>60000&&$("#lock").hidden){closeSheet();showLock()}});
 function drawPin(){document.querySelectorAll("#pinDots i").forEach((d,i)=>d.classList.toggle("on",i<pinBuf.length))}
 document.addEventListener("click",e=>{const k=e.target.closest("[data-pin]");if(!k)return;const v=k.dataset.pin;
   if(v==="⌫")pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=v;drawPin();
@@ -619,7 +630,8 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
     case"settings":settingsSheet();break;
     case"saveprof":S.settings.name=$("#sName").value.trim();S.settings.currency=$("#sCur").value;save();render();toast("Profile saved");break;
     case"setpin":{const p=$("#sPin").value;if(!/^\d{4}$/.test(p)){toast("PIN must be 4 digits");break}S.settings.pinHash=hash("kosh:"+p);save();settingsSheet();toast("PIN set");break}
-    case"rmpin":delete S.settings.pinHash;save();settingsSheet();toast("PIN removed");break;
+    case"bio":askBio();break;
+    case"rmpin":delete S.settings.pinHash;S.settings.bio=false;save();settingsSheet();toast("PIN removed");break;
     case"copybk":{const ta=$("#bk");const done=()=>toast("Backup copied");try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();toast("Selected. Long-press to copy")})}catch(err){ta.select();toast("Selected. Long-press to copy")}break}
     case"sharebk":{const txt=JSON.stringify(S);if(window.KoshAndroid&&KoshAndroid.saveBackup){KoshAndroid.saveBackup("account-ledger-backup-"+today()+".json",txt)}else{$("#bk").select();toast("Selected. Copy it and keep it safe")}break}
     case"restore":{const raw=$("#rs").value.trim();try{const d=JSON.parse(raw);if(!d||!Array.isArray(d.accounts)||!Array.isArray(d.txns))throw 0;const pin=S.settings.pinHash;S=norm(d);if(pin&&!S.settings.pinHash)S.settings.pinHash=pin;save();closeSheet();render();toast("Backup restored")}catch(err){$("#rsErr").textContent="That doesn't look like an Account Ledger backup. Paste the full text you copied."}break}
@@ -634,7 +646,8 @@ document.addEventListener("input",e=>{const id=e.target.id;
     const parts=[];if(r.type)parts.push(r.type);if(r.amount)parts.push(fmt(r.amount));if(r.accountId)parts.push(accById(r.accountId).name+(r.toAccountId?" → "+accById(r.toAccountId).name:""));if(r.category)parts.push(r.category);if(r.date)parts.push(niceDate(r.date));
     $("#smartHint").textContent=parts.length?"✓ Understood: "+parts.join(" · "):"Type it the way you'd say it. Ledger AI fills the form for you."}
   else if(id==="fNote"&&F&&!F.catManual&&F.type!=="transfer"){const c=guessCategory(e.target.value,F.type);if(c&&c!==F.category){F.category=c;renderCats()}}});
-document.addEventListener("change",e=>{if(e.target.id==="afAcc"){AF.acc=e.target.value;renderActList()}
+document.addEventListener("change",e=>{if(e.target.id==="sBio"){S.settings.bio=e.target.checked;save();toast(S.settings.bio?"Fingerprint unlock on":"Fingerprint unlock off")}
+  if(e.target.id==="afAcc"){AF.acc=e.target.value;renderActList()}
   if(e.target.id==="rsFile"&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$("#rs").value=r.result;$("#rsErr").textContent="File loaded. Tap Restore backup."};r.readAsText(e.target.files[0])}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["home","accounts","activity","insights"].includes(h)&&h!==tab){tab=h;render()}});

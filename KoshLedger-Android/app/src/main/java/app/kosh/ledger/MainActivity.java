@@ -3,6 +3,9 @@ package app.kosh.ledger;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.os.CancellationSignal;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -126,6 +129,16 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() { super.onPause(); if (web != null) web.onPause(); }
+
+    @Override
+    protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
+
+    private void bioResult(boolean ok) {
+        web.evaluateJavascript("window.ledgerBioResult && window.ledgerBioResult(" + ok + ")", null);
+    }
+
+    @Override
     public void onBackPressed() {
         web.evaluateJavascript("window.koshBack && window.koshBack()", value -> {
             if (!"true".equals(value)) MainActivity.super.onBackPressed();
@@ -133,6 +146,33 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        @JavascriptInterface
+        public boolean canUseBiometric() {
+            if (Build.VERSION.SDK_INT < 29) return false;
+            try {
+                BiometricManager bm = getSystemService(BiometricManager.class);
+                return bm != null && bm.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS;
+            } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public void authenticate() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < 29) { bioResult(false); return; }
+                try {
+                    BiometricPrompt prompt = new BiometricPrompt.Builder(MainActivity.this)
+                            .setTitle("Unlock Account Ledger")
+                            .setSubtitle("Touch the fingerprint sensor")
+                            .setNegativeButton("Use PIN", getMainExecutor(), (d, w) -> bioResult(false))
+                            .build();
+                    prompt.authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                        @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { bioResult(true); }
+                        @Override public void onAuthenticationError(int code, CharSequence msg) { bioResult(false); }
+                    });
+                } catch (Exception e) { bioResult(false); }
+            });
+        }
+
         @JavascriptInterface
         public void reload() {
             runOnUiThread(MainActivity.this::showLatest);
