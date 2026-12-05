@@ -205,8 +205,9 @@ a{color:var(--gold)}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
 .toggle small{color:var(--muted)}
 .switch{position:relative;width:48px;height:28px;flex:none}
-.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.switch i{position:absolute;inset:0;border-radius:28px;background:var(--surface-2);border:1px solid var(--line-hi);transition:.2s}
+.switch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;z-index:2}
+.switch{cursor:pointer;display:block}
+.switch i{pointer-events:none;position:absolute;inset:0;border-radius:28px;background:var(--surface-2);border:1px solid var(--line-hi);transition:.2s}
 .switch i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.25s var(--ease)}
 .switch input:checked + i{background:var(--gold-grad)}
 .switch input:checked + i::after{transform:translateX(20px);background:var(--ink)}
@@ -268,7 +269,7 @@ a{color:var(--gold)}
 (function(){
 "use strict";
 const KEY="kosh.ledger.v1";
-const APP_VERSION="2.0";
+const APP_VERSION="2.0.1";
 const RELEASES="https://github.com/t58814403-cyber/kosh-ledger/releases/latest";
 const CATS={
   expense:["Food & Dining","Groceries","Transport","Fuel","Shopping","Bills & Utilities","Rent","Entertainment","Health","Education","Travel","EMI & Loans","Investments","Other"],
@@ -702,7 +703,7 @@ function settingsSheet(){const json=JSON.stringify(S);const bs=bioStatus();
   <div class="setgroup"><h3>App lock</h3><p>${S.settings.pinHash?"A PIN is set. The app asks for it when it opens and after 1 minute away.":"Protect your ledger with a 4-digit PIN."}</p>
    <div class="field"><label for="sPin">${S.settings.pinHash?"New PIN":"PIN"}</label><input id="sPin" type="password" inputmode="numeric" maxlength="4" placeholder="4 digits"></div>
    <div class="btnrow"><button class="ghost" data-act="setpin">${S.settings.pinHash?"Change PIN":"Set PIN"}</button>${S.settings.pinHash?`<button class="danger" data-act="rmpin">Remove PIN</button>`:""}</div>
-   ${bs==="ok"?(S.settings.pinHash?`<div class="toggle"><span><b>Unlock with fingerprint</b><br><small>Your PIN still works as a backup.</small></span><span class="switch"><input type="checkbox" id="sBio" aria-label="Unlock with fingerprint"${S.settings.bio?" checked":""}><i></i></span></div><button class="ghost" data-act="testbio">Test fingerprint</button><p id="bioMsg"></p>`:`<p>Set a PIN first, then you can turn on fingerprint unlock.</p>`):`<p><b style="color:var(--fg)">Fingerprint:</b> ${esc(BIO_MSG[bs]||BIO_MSG.unavailable)}</p>`}</div>
+   ${bs==="ok"?(S.settings.pinHash?`<div class="toggle"><span><b>Unlock with fingerprint</b><br><small>Your PIN still works as a backup.</small></span><label class="switch" for="sBio"><input type="checkbox" id="sBio" aria-label="Unlock with fingerprint"${S.settings.bio?" checked":""}><i></i></label></div><button class="ghost" data-act="testbio">Test fingerprint</button><p id="bioMsg"></p>`:`<p>Set a PIN first, then you can turn on fingerprint unlock.</p>`):`<p><b style="color:var(--fg)">Fingerprint:</b> ${esc(BIO_MSG[bs]||BIO_MSG.unavailable)}</p>`}</div>
   <div class="setgroup"><h3>Backup</h3><p>Your data stays on this device. Copy or share this backup and keep it somewhere safe.</p>
    <div class="field"><textarea id="bk" readonly aria-label="Backup data">${esc(json)}</textarea></div>
    <div class="btnrow"><button class="ghost" data-act="copybk">Copy backup</button><button class="ghost" data-act="sharebk">Share / save</button></div></div>
