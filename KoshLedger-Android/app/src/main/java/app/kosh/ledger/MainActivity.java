@@ -27,6 +27,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     // The app screens live here. Changes pushed to GitHub reach the phone automatically.
@@ -51,7 +52,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setTextZoom(100);
-        web.setBackgroundColor(0xFF0d1217);
+        web.setBackgroundColor(0xFF050505);
         web.addJavascriptInterface(new Bridge(), "KoshAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -134,8 +135,40 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
 
-    private void bioResult(boolean ok) {
-        web.evaluateJavascript("window.ledgerBioResult && window.ledgerBioResult(" + ok + ")", null);
+    private boolean prompting = false;
+
+    private void bioResult(boolean ok, String msg) {
+        prompting = false;
+        web.evaluateJavascript("window.ledgerBioResult && window.ledgerBioResult(" + ok + "," + JSONObject.quote(msg == null ? "" : msg) + ")", null);
+    }
+
+    // Waits until the app window is fully on screen; Android refuses the prompt before that.
+    private void showPrompt(int attempt) {
+        if (Build.VERSION.SDK_INT < 29) { bioResult(false, "Fingerprint needs Android 10 or newer."); return; }
+        if (prompting) return;
+        if (!hasWindowFocus() || isFinishing()) {
+            if (attempt < 20) web.postDelayed(() -> showPrompt(attempt + 1), 150);
+            else bioResult(false, "");
+            return;
+        }
+        prompting = true;
+        try {
+            BiometricPrompt.Builder b = new BiometricPrompt.Builder(this)
+                    .setTitle("Unlock Account Ledger")
+                    .setSubtitle("Touch the fingerprint sensor")
+                    .setConfirmationRequired(false)
+                    .setNegativeButton("Use PIN", getMainExecutor(), (d, w) -> bioResult(false, ""));
+            if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK);
+            b.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { bioResult(true, ""); }
+                @Override public void onAuthenticationError(int code, CharSequence msg) {
+                    boolean quiet = code == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED || code == BiometricPrompt.BIOMETRIC_ERROR_CANCELED;
+                    bioResult(false, quiet ? "" : String.valueOf(msg));
+                }
+            });
+        } catch (Exception e) {
+            bioResult(false, "Couldn't start fingerprint: " + e.getMessage());
+        }
     }
 
     @Override
@@ -147,30 +180,32 @@ public class MainActivity extends Activity {
 
     class Bridge {
         @JavascriptInterface
-        public boolean canUseBiometric() {
-            if (Build.VERSION.SDK_INT < 29) return false;
-            try {
-                BiometricManager bm = getSystemService(BiometricManager.class);
-                return bm != null && bm.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS;
-            } catch (Exception e) { return false; }
+        public String appVersion() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
         }
 
         @JavascriptInterface
+        public String biometricStatus() {
+            if (Build.VERSION.SDK_INT < 29) return "old_android";
+            try {
+                BiometricManager bm = getSystemService(BiometricManager.class);
+                if (bm == null) return "no_hardware";
+                int r = Build.VERSION.SDK_INT >= 30
+                        ? bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+                        : bm.canAuthenticate();
+                if (r == BiometricManager.BIOMETRIC_SUCCESS) return "ok";
+                if (r == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED) return "none_enrolled";
+                if (r == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE) return "no_hardware";
+                return "unavailable";
+            } catch (Exception e) { return "unavailable"; }
+        }
+
+        @JavascriptInterface
+        public boolean canUseBiometric() { return "ok".equals(biometricStatus()); }
+
+        @JavascriptInterface
         public void authenticate() {
-            runOnUiThread(() -> {
-                if (Build.VERSION.SDK_INT < 29) { bioResult(false); return; }
-                try {
-                    BiometricPrompt prompt = new BiometricPrompt.Builder(MainActivity.this)
-                            .setTitle("Unlock Account Ledger")
-                            .setSubtitle("Touch the fingerprint sensor")
-                            .setNegativeButton("Use PIN", getMainExecutor(), (d, w) -> bioResult(false))
-                            .build();
-                    prompt.authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
-                        @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { bioResult(true); }
-                        @Override public void onAuthenticationError(int code, CharSequence msg) { bioResult(false); }
-                    });
-                } catch (Exception e) { bioResult(false); }
-            });
+            runOnUiThread(() -> showPrompt(0));
         }
 
         @JavascriptInterface
