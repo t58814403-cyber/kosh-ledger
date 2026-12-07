@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setTextZoom(100);
-        web.setBackgroundColor(0xFF07060f);
+        web.setBackgroundColor(0xFF000000);
         web.addJavascriptInterface(new Bridge(), "KoshAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override
