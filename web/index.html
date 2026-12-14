@@ -2,7 +2,7 @@
 <title>Account Ledger</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@400;700;900&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: obsidian instrument panel. Pure black ground with a faint dot grid, dot-matrix numerals for every money figure, hairline-bordered square-cornered panels, one signal-orange accent, accounts as horizontal strips with share bars, spending as a tick meter, bottom bar with a square orange add key. Single deliberate dark look; no blur, no endless animation. */
 :root{
@@ -246,14 +246,44 @@ a{color:var(--acc)}
 .keys .fp{color:var(--acc);border-color:var(--acc)} .keys .fp svg{width:30px;height:30px}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--acc);color:#000;padding:11px 18px;border-radius:8px;font-weight:800;font-size:14px;z-index:70;max-width:calc(100% - 32px)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* simple layer: one font, plain labels, no decoration */
+:root{--f-display:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-mono:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bgfx{background:#000}
+#lock{background:#000}
+.hero::before{display:none}
+.hero{background:var(--surface)}
+.eyebrow,.tile small,.bcard .ty,.acc .t,.field > label,.lbl,.day,.setgroup h3,.tab,.smart label,.ai-h,.brand small,.pill,.legend{font-family:var(--f-body);text-transform:none;letter-spacing:0;font-size:12px}
+.pill{font-size:11px;font-weight:700}
+.tab{font-size:11px;font-weight:600}
+.sec-h h2{font-family:var(--f-body);font-size:17px;font-weight:700;letter-spacing:-.01em;text-transform:none}
+.sec-h h2::before{display:none}
+.title{font-size:28px;letter-spacing:-.02em}
+.big{font-weight:800;letter-spacing:-.03em}
+.big .cur{color:var(--muted);font-weight:600}
+.tile b,.bcard .bl,.acc .b,.item .v,.answer b,.amt span,.amt input,.sheet-head h2,#lock h1,.keys button,.meter .big2{font-weight:800;letter-spacing:-.02em}
+.tile b{font-size:17px}
+.tx .a,.kv b,.duerow .amt2,.catrow span,.dleg b,.field textarea{font-family:var(--f-body)}
+.tx .a,.duerow .amt2{font-weight:700}
+.tx .ic{font-family:var(--f-body);font-weight:700}
+.meter .tk{height:12px;gap:2px;border-radius:6px;overflow:hidden}
+.meter .tk i{display:block;height:100%}
+.catrow .bar{height:6px;border-radius:6px;background:var(--line)}
+.catrow .bar i,.catrow .bar i.over{border-radius:6px}
+.catrow .bar i{background:var(--acc)}
+.catrow .bar i.over{background:var(--neg)}
+.split{border-radius:6px;overflow:hidden}
+.hbtns{display:flex;gap:8px}
+.scanopt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:16px;border:1px solid var(--line-hi);border-radius:12px;background:var(--surface);width:100%}
+.scanopt b{font-size:16px}.scanopt span{font-size:13px;color:var(--muted)}
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
 <div id="app">
   <header class="top">
-    <div class="brandrow"><svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="26" fill="#000"/><rect x=".75" y=".75" width="106.5" height="106.5" rx="25.5" fill="none" stroke="#3a3a3a" stroke-width="1.5"/><circle cx="24" cy="30" r="4.6" fill="#2a2a2a"/><circle cx="24" cy="45" r="4.6" fill="#2a2a2a"/><circle cx="24" cy="60" r="4.6" fill="#2a2a2a"/><circle cx="24" cy="75" r="4.6" fill="#2a2a2a"/><circle cx="24" cy="90" r="4.6" fill="#fff"/><circle cx="39" cy="30" r="4.6" fill="#2a2a2a"/><circle cx="39" cy="45" r="4.6" fill="#2a2a2a"/><circle cx="39" cy="60" r="4.6" fill="#2a2a2a"/><circle cx="39" cy="75" r="4.6" fill="#fff"/><circle cx="39" cy="90" r="4.6" fill="#fff"/><circle cx="54" cy="30" r="4.6" fill="#2a2a2a"/><circle cx="54" cy="45" r="4.6" fill="#2a2a2a"/><circle cx="54" cy="60" r="4.6" fill="#fff"/><circle cx="54" cy="75" r="4.6" fill="#fff"/><circle cx="54" cy="90" r="4.6" fill="#fff"/><circle cx="69" cy="30" r="4.6" fill="#2a2a2a"/><circle cx="69" cy="45" r="4.6" fill="#fff"/><circle cx="69" cy="60" r="4.6" fill="#fff"/><circle cx="69" cy="75" r="4.6" fill="#fff"/><circle cx="69" cy="90" r="4.6" fill="#fff"/><circle cx="84" cy="30" r="4.6" fill="#ff5a1f"/><circle cx="84" cy="45" r="4.6" fill="#fff"/><circle cx="84" cy="60" r="4.6" fill="#fff"/><circle cx="84" cy="75" r="4.6" fill="#fff"/><circle cx="84" cy="90" r="4.6" fill="#fff"/></svg>
+    <div class="brandrow"><svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="26" fill="#000"/><rect x=".75" y=".75" width="106.5" height="106.5" rx="25.5" fill="none" stroke="#3a3a3a" stroke-width="1.5"/><rect x="25" y="56" width="16" height="21" rx="4" fill="#ff8a5c"/><rect x="46" y="44" width="16" height="33" rx="4" fill="#ff5a1f"/><rect x="67" y="30" width="16" height="47" rx="4" fill="#fff"/></svg>
       <div class="brand"><small id="greet">Good evening</small><b>Account <i class="gold-text">Ledger</i></b></div></div>
-    <button class="iconbtn" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <div class="hbtns"><button class="iconbtn" data-act="scan" aria-label="Scan a bill or barcode"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></svg></button><button class="iconbtn" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </header>
   <main id="view"></main>
 </div>
@@ -274,7 +304,7 @@ a{color:var(--acc)}
 </div>
 
 <div id="lock" hidden>
-  <svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="26" fill="#000"/><rect x=".75" y=".75" width="106.5" height="106.5" rx="25.5" fill="none" stroke="#3a3a3a" stroke-width="1.5"/><circle cx="24" cy="30" r="4.6" fill="#2a2a2a"/><circle cx="24" cy="45" r="4.6" fill="#2a2a2a"/><circle cx="24" cy="60" r="4.6" fill="#2a2a2a"/><circle cx="24" cy="75" r="4.6" fill="#2a2a2a"/><circle cx="24" cy="90" r="4.6" fill="#fff"/><circle cx="39" cy="30" r="4.6" fill="#2a2a2a"/><circle cx="39" cy="45" r="4.6" fill="#2a2a2a"/><circle cx="39" cy="60" r="4.6" fill="#2a2a2a"/><circle cx="39" cy="75" r="4.6" fill="#fff"/><circle cx="39" cy="90" r="4.6" fill="#fff"/><circle cx="54" cy="30" r="4.6" fill="#2a2a2a"/><circle cx="54" cy="45" r="4.6" fill="#2a2a2a"/><circle cx="54" cy="60" r="4.6" fill="#fff"/><circle cx="54" cy="75" r="4.6" fill="#fff"/><circle cx="54" cy="90" r="4.6" fill="#fff"/><circle cx="69" cy="30" r="4.6" fill="#2a2a2a"/><circle cx="69" cy="45" r="4.6" fill="#fff"/><circle cx="69" cy="60" r="4.6" fill="#fff"/><circle cx="69" cy="75" r="4.6" fill="#fff"/><circle cx="69" cy="90" r="4.6" fill="#fff"/><circle cx="84" cy="30" r="4.6" fill="#ff5a1f"/><circle cx="84" cy="45" r="4.6" fill="#fff"/><circle cx="84" cy="60" r="4.6" fill="#fff"/><circle cx="84" cy="75" r="4.6" fill="#fff"/><circle cx="84" cy="90" r="4.6" fill="#fff"/></svg>
+  <svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="26" fill="#000"/><rect x=".75" y=".75" width="106.5" height="106.5" rx="25.5" fill="none" stroke="#3a3a3a" stroke-width="1.5"/><rect x="25" y="56" width="16" height="21" rx="4" fill="#ff8a5c"/><rect x="46" y="44" width="16" height="33" rx="4" fill="#ff5a1f"/><rect x="67" y="30" width="16" height="47" rx="4" fill="#fff"/></svg>
   <h1>Welcome back</h1>
   <div class="pins" id="pinDots"><i></i><i></i><i></i><i></i></div>
   <p class="err" id="pinErr"></p>
@@ -286,7 +316,7 @@ a{color:var(--acc)}
 (function(){
 "use strict";
 const KEY="kosh.ledger.v1";
-const APP_VERSION="4.0";
+const APP_VERSION="5.0";
 const RELEASES="https://github.com/t58814403-cyber/kosh-ledger/releases/latest";
 const CATS={
   expense:["Food & Dining","Groceries","Transport","Fuel","Shopping","Bills & Utilities","Rent","Entertainment","Health","Education","Travel","EMI & Loans","Investments","Other"],
@@ -333,7 +363,7 @@ const isDue=t=>t.status==="due";
 
 let S=load();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.accounts))return norm(d)}}catch(e){}return seed()}
-function norm(d){d.txns=d.txns||[];d.items=d.items||[];d.budgets=d.budgets||{};d.settings=Object.assign({currency:"INR",name:""},d.settings||{});return d}
+function norm(d){d.txns=d.txns||[];d.items=d.items||[];d.products=d.products||{};d.budgets=d.budgets||{};d.settings=Object.assign({currency:"INR",name:""},d.settings||{});return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 let NF;
@@ -532,7 +562,7 @@ function render(){setFmt();greet();
   [...v.children].forEach((c,i)=>c.style.setProperty("--i",i));
   if(tab==="activity")renderActList();
   const h=$("#heroNum");if(h)countUp(h,+h.dataset.v)}
-function moneyParts(n){const s=fmt(Math.abs(n));const sym=setFmt.sym;return{neg:n<0,sym,body:s.replace(sym,"").trim()}}
+function moneyParts(n){const s=fmt(Math.round(Math.abs(n)));const sym=setFmt.sym;return{neg:n<0,sym,body:s.replace(sym,"").trim()}}
 function bigMoney(n,id){const p=moneyParts(n);return`<span class="num gold-text"${id?` id="${id}" data-v="${n}"`:""}>${p.neg?"−":""}<span class="cur">${esc(p.sym)}</span><span class="bd">${esc(p.body)}</span></span>`}
 function countUp(el,to){const from=shownHero==null?to*0.6:shownHero;shownHero=to;const bd=el.querySelector(".bd");if(!bd||from===to||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const t0=performance.now(),dur=900;const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);bd.textContent=moneyParts(from+(to-from)*e).body;if(k<1)requestAnimationFrame(step);else bd.textContent=moneyParts(to).body};requestAnimationFrame(step)}
@@ -550,9 +580,7 @@ function accTile(a,b){return`<button class="acc" data-act="account" data-id="${a
 function bankCard(a,b,i){const tot=S.accounts.reduce((x,y)=>x+Math.abs(b[y.id]),0)||1;const pc=Math.max(2,Math.abs(b[a.id])/tot*100);return`<button class="bcard" data-act="account" data-id="${a.id}" style="--cc:var(${SW[a.color||0]})"><span class="nm">${esc(a.name)}</span><span class="bl num ${b[a.id]<0?"neg":""}">${b[a.id]<0?"−":""}${esc(moneyParts(b[a.id]).sym+moneyParts(b[a.id]).body)}</span><span class="ty">${esc(a.type)}</span><span class="share"><i style="width:${pc.toFixed(1)}%"></i></span></button>`}
 const DC=["#ff5a1f","#4da3ff","#ffd23f","#c58bff","#35e08a","#f2f2f2"];
 function donut(cats,total){let top=cats.slice(0,5);const rest=cats.slice(5).reduce((s,[,v])=>s+v,0);if(rest>0)top=top.concat([["Everything else",rest]]);
-  const N=40;let ticks="";let used=0;top.forEach(([c,v],i)=>{const n=i===top.length-1?N-used:Math.max(1,Math.round(v/total*N));for(let k=0;k<n&&used<N;k++,used++)ticks+=`<i style="background:${DC[i%DC.length]}"></i>`});
-  while(used<N){ticks+='<i style="background:#222"></i>';used++}
-  return`<div class="meter"><div><div class="eyebrow">Total spent</div><div class="big2 num">${esc(fmt(total))}</div></div><div class="tk" role="img" aria-label="Spending by category">${ticks}</div>
+  return`<div class="meter"><div><div class="eyebrow">Total spent</div><div class="big2 num">${esc(fmt(total))}</div></div><div class="tk" role="img" aria-label="Spending by category">${top.map(([c,v],i)=>`<i style="flex:${v};background:${DC[i%DC.length]}"></i>`).join("")}</div>
   <div class="dleg">${top.map(([c,v],i)=>`<div><i style="background:${DC[i%DC.length]}"></i><span>${esc(c)}</span><b class="num">${Math.round(v/total*100)}%</b></div>`).join("")}</div></div>`}
 function dueBlock(){const D=dues();if(!D.length)return"";const rec=D.filter(x=>x.type==="income").reduce((s,x)=>s+ +x.amount,0),pay=D.filter(x=>x.type==="expense").reduce((s,x)=>s+ +x.amount,0);
   return`<section class="sec"><div class="sec-h"><h2>Due payments</h2><span class="aside num">${rec?`+${fmtC(rec)}`:""}${rec&&pay?" · ":""}${pay?`−${fmtC(pay)}`:""}</span></div><div class="duecard">${D.slice(0,5).map(t=>{const a=accById(t.accountId);
@@ -613,9 +641,9 @@ function renderActList(){const q=AF.q.toLowerCase();
   $("#actList").innerHTML=h}
 
 function barChart(){const n=new Date();const M=[];for(let k=5;k>=0;k--){const d=new Date(n.getFullYear(),n.getMonth()-k,1);const r=totals(iso(d),iso(new Date(d.getFullYear(),d.getMonth()+1,0)));M.push({l:MON[d.getMonth()],i:r.inc,e:r.exp})}
-  const mx=Math.max(1,...M.map(m=>Math.max(m.i,m.e)));const W=340,H=176,ROWS=13,top=6,gap=11,cw=W/6;let g="";
-  M.forEach((m,i)=>{const cx=cw*i+cw/2;[[m.i,cx-8,"#f5f5f2"],[m.e,cx+8,"#ff5a1f"]].forEach(([v,x,col])=>{const lit=Math.round(v/mx*ROWS);for(let r=0;r<ROWS;r++){const y=top+(ROWS-1-r)*gap;g+=`<circle cx="${x}" cy="${y}" r="3.3" fill="${r<lit?col:"#1d1d1d"}"/>`}});
-    g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="10" font-family="Space Mono,monospace" fill="${i===5?"#fff":"#8a8a85"}"${i===5?' font-weight="700"':""}>${m.l.toUpperCase()}</text>`});
+  const mx=Math.max(1,...M.map(m=>Math.max(m.i,m.e)));const W=340,H=170,L=44,B=22,T=8;const cw=(W-L-4)/6;const sy=v=>H-B-(v/mx)*(H-B-T);let g="";
+  [0,.5,1].forEach(p=>{const y=sy(mx*p);g+=`<line x1="${L}" x2="${W-4}" y1="${y}" y2="${y}" stroke="#232323"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#8a8a85" font-family="Inter,sans-serif">${fmtC(mx*p)}</text>`});
+  M.forEach((m,i)=>{const x=L+i*cw+cw*.2,bw=cw*.27;g+=`<rect x="${x}" y="${sy(m.i)}" width="${bw}" height="${Math.max(0,H-B-sy(m.i))}" rx="3" fill="#f5f5f2"/><rect x="${x+bw+3}" y="${sy(m.e)}" width="${bw}" height="${Math.max(0,H-B-sy(m.e))}" rx="3" fill="#ff5a1f"/><text x="${L+i*cw+cw/2}" y="${H-6}" text-anchor="middle" font-size="10.5" font-family="Inter,sans-serif" fill="${i===5?"#fff":"#8a8a85"}"${i===5?' font-weight="700"':""}>${m.l}</text>`});
   return`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Income and expenses for the last six months">${g}</svg>`}
 function vInsights(){const[f,t,label]=range(IP);const r=totals(f,t);const cats=Object.entries(r.byCat).sort((a,b)=>b[1]-a[1]);const incs=Object.entries(r.incCat).sort((a,b)=>b[1]-a[1]);
   const sr=r.inc?Math.round(r.net/r.inc*100):null;const bud=Object.entries(S.budgets).filter(([,v])=>v>0);const[mf,mt]=range("month");const mc=totals(mf,mt);
@@ -640,7 +668,7 @@ const close$=`<button class="iconbtn" data-act="close" aria-label="Close"><svg v
 function txSheet(tx,preset){if(!S.accounts.length){openSheet(`<div class="sheet-head"><h2>Add an account first</h2>${close$}</div><p class="hint">Transactions belong to an account, such as your bank, cash or a card.</p><button class="primary" data-act="newacc">Add account</button>`);return}
   F=tx?Object.assign({catManual:true,status:"done"},tx):Object.assign({type:"expense",status:"done",amount:"",accountId:S.accounts[0].id,toAccountId:(S.accounts[1]||{}).id||"",category:"",date:today(),note:"",catManual:false},preset||{});
   openSheet(`<div class="sheet-head"><h2>${tx?(isDue(tx)?"Due payment":"Edit transaction"):"New transaction"}</h2>${close$}</div>
-  ${tx?"":`<div class="smart lux"><label for="smartIn">✦ Smart entry</label><input id="smartIn" placeholder="Will receive 25000 from client on 10 Dec" autocomplete="off"><p class="hint" id="smartHint">Type it the way you'd say it. Ledger AI fills the form for you.</p></div>`}
+  ${tx?"":`<div class="smart lux"><label for="smartIn">✦ Smart entry</label><input id="smartIn" placeholder="Will receive 25000 from client on 10 Dec" autocomplete="off"><p class="hint" id="smartHint">Type it the way you'd say it. Ledger AI fills the form for you.</p></div><button class="ghost" type="button" data-act="scan">Scan a bill, receipt or barcode</button>`}
   <div class="seg" id="seg">${["expense","income","transfer"].map(k=>`<button data-act="settype" data-v="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div>
   <div class="seg soft" id="stSeg"><button data-act="setstatus" data-v="done" id="stDone"></button><button data-act="setstatus" data-v="due" id="stDue"></button></div>
   <label class="amt"><span>${esc(setFmt.sym)}</span><input id="fAmt" inputmode="decimal" placeholder="0" aria-label="Amount"></label>
@@ -672,6 +700,7 @@ function saveTx(){readForm();const v=parseFloat(String(F.amount).replace(/,/g,""
   if(F.type!=="transfer"&&!F.category)F.category=F.type==="income"?"Other Income":"Other";
   const rec={id:F.id||uid(),type:F.type,amount:Math.round(v*100)/100,accountId:F.accountId,toAccountId:F.type==="transfer"?F.toAccountId:"",category:F.type==="transfer"?"":F.category,date:F.date,note:F.note,ts:F.ts||Date.now()};
   if(F.status==="due"&&F.type!=="transfer")rec.status="due";
+  if(F.barcode&&rec.type!=="transfer"){(S.products=S.products||{})[F.barcode]={name:rec.note||rec.category,category:rec.category,price:rec.amount}}
   const i=S.txns.findIndex(x=>x.id===rec.id);if(i>=0)S.txns[i]=rec;else S.txns.push(rec);
   save();closeSheet();render();toast(rec.status==="due"?"Saved as due":i>=0?"Transaction updated":"Transaction saved")}
 function settle(id){const t=S.txns.find(x=>x.id===id);if(!t)return;delete t.status;t.date=today();t.ts=Date.now();save();closeSheet();render();toast(t.type==="income"?"Marked as received":"Marked as paid")}
@@ -762,13 +791,89 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest(".acc,.tx,
   sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
   if(getComputedStyle(el).position==="static")el.style.position="relative";el.style.overflow="hidden";el.appendChild(sp);setTimeout(()=>sp.remove(),650)});
 
+/* ---------- scanner ---------- */
+const canScan=()=>{try{return !!(window.KoshAndroid&&KoshAndroid.canScan&&KoshAndroid.canScan())}catch(e){return false}};
+function scanSheet(){openSheet(`<div class="sheet-head"><h2>Scan</h2>${close$}</div>`+(canScan()?
+  `<p class="hint">Photograph a receipt, bill or ATM slip, or scan a product barcode. You can check everything before it is saved.</p>
+  <button class="scanopt" data-act="scancam"><b>Scan receipt or bill</b><span>Take a photo. Reads the total, date and shop.</span></button>
+  <button class="scanopt" data-act="scangal"><b>Choose a photo</b><span>Use a receipt photo you already took.</span></button>
+  <button class="scanopt" data-act="scancode"><b>Scan a barcode</b><span>Finds the product name and fills it in.</span></button>`:
+  `<p class="hint">Scanning works in the Android app. If you are already in it, install the newest version.</p><a class="primary" style="display:block;text-align:center;text-decoration:none" href="${RELEASES}" target="_blank" rel="noopener">Get latest app</a>`))}
+const NUMRE=/(\d{1,3}(?:,\d{2,3})+|\d+)(?:\.(\d{1,2}))?/g;
+function amountsIn(line){const out=[];let m;NUMRE.lastIndex=0;while((m=NUMRE.exec(line))){const ip=m[1].replace(/,/g,"");if(ip.length>7)continue;const v=parseFloat(ip+(m[2]?"."+m[2]:""));if(v>0)out.push({v,dec:!!m[2]})}return out}
+const TOTAL_RE=/(grand\s*total|net\s*(payable|amount)|total|amount\s*(due|payable|paid|withdrawn)|bill\s*amount|balance\s*due|you\s*pay|to\s*pay|withdrawal\s*amount|\bamt\b)/i;
+const STRONG_RE=/(grand\s*total|net\s*(payable|amount)|amount\s*(due|payable|withdrawn)|bill\s*amount|balance\s*due|you\s*pay|to\s*pay|withdrawal\s*amount)/i;
+const BAD_RE=/(sub\s*total|subtotal|qty|quantity|items?\b|tax|gst|cgst|sgst|discount|saving|round)/i;
+function pickTotal(lines){const cand=[];
+  lines.forEach((ln,i)=>{if(!TOTAL_RE.test(ln))return;const strong=STRONG_RE.test(ln);if(BAD_RE.test(ln)&&!strong)return;let a=amountsIn(ln);if(!a.length&&lines[i+1])a=amountsIn(lines[i+1]);if(a.length)cand.push({v:a[a.length-1].v,strong})});
+  const st=cand.filter(c=>c.strong);const pool=st.length?st:cand;
+  if(pool.length)return Math.max(...pool.map(c=>c.v));
+  const all=lines.flatMap(l=>amountsIn(l)).filter(x=>x.dec&&x.v<1e6).map(x=>x.v);return all.length?Math.max(...all):0}
+const MONI=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+function parseDates(line){const out=[];let m;
+  const r1=/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})\b/g;
+  while((m=r1.exec(line))){let d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=2000;if(mo>12&&d<=12){const t=d;d=mo;mo=t}if(mo>=1&&mo<=12&&d>=1&&d<=31)out.push(iso(new Date(y,mo-1,d)))}
+  const r2=/\b(\d{1,2})[\s\-,.]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-,.]*(\d{4}|\d{2})\b/gi;
+  while((m=r2.exec(line))){let y=+m[3];if(y<100)y+=2000;out.push(iso(new Date(y,MONI.indexOf(m[2].toLowerCase()),+m[1])))}
+  return out}
+const cleanObj=o=>{const r={};Object.keys(o).forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&o[k]!=="")r[k]=o[k]});return r};
+function parseReceipt(text){
+  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const low=text.toLowerCase();
+  const amount=pickTotal(lines)||undefined;
+  const DUE_RE=/(due\s*date|pay\s*by|payable\s*by|last\s*date|pay\s*before|due\s*on)/i;
+  let dueDate=null,txDate=null;
+  lines.forEach((ln,i)=>{const ds=parseDates(ln);if(!ds.length)return;
+    if(DUE_RE.test(ln)||(i>0&&DUE_RE.test(lines[i-1])&&!/\d/.test(lines[i-1])))dueDate=dueDate||ds[0];else txDate=txDate||ds[0]});
+  if(txDate&&txDate>addDays(today(),1))txDate=today();
+  const isATM=/\b(atm|cash\s*withdraw\w*|withdrawal)\b/.test(low);
+  const isBill=!isATM&&(!!dueDate||/(amount\s*due|bill\s*due|pay\s*by)/.test(low));
+  const skip=/^(tax\s*invoice|invoice|receipt|bill|cash\s*memo|gstin|gst|date|tel|ph|phone|mob|www|http|thank|welcome|original|customer|copy)/i;
+  let mer=lines.slice(0,8).find(l=>/[a-z]{3,}/i.test(l)&&!skip.test(l)&&!/^\W*\d/.test(l)&&l.length<=40);
+  if(mer)mer=mer.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+  const cash=S.accounts.find(a=>a.type==="Cash");
+  if(isATM){
+    const from=findAccounts(low).find(a=>a.type!=="Cash")||S.accounts.find(a=>a.type==="Bank")||S.accounts.find(a=>a!==cash);
+    if(cash&&from)return cleanObj({type:"transfer",status:"done",amount,accountId:from.id,toAccountId:cash.id,date:txDate||today(),note:"Cash withdrawal"+(mer&&!/atm/i.test(mer)?" · "+mer:"")});
+    return cleanObj({type:"expense",status:"done",amount,accountId:(from||S.accounts[0]||{}).id,category:"Other",catManual:true,date:txDate||today(),note:"Cash withdrawal"});
+  }
+  const acc=findAccounts(low)[0]||S.accounts[0];
+  const cat=guessCategory(low,"expense")||guessCategory(mer||"","expense")||"";
+  const base={type:"expense",amount,accountId:acc&&acc.id,category:cat,catManual:!!cat,note:mer||(isBill?"Bill":"")};
+  if(isBill)return cleanObj(Object.assign(base,{status:"due",date:dueDate||addDays(today(),7)}));
+  return cleanObj(Object.assign(base,{status:"done",date:txDate||today()}))}
+async function lookupProduct(code){
+  try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),6000);
+    const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,quantity",{signal:ac.signal,cache:"no-store"});clearTimeout(t);
+    const j=await r.json();if(j&&j.status===1&&j.product){const pr=j.product;const br=(pr.brands||"").split(",")[0].trim();let nm=(pr.product_name||"").trim();
+      if(br&&!nm.toLowerCase().includes(br.toLowerCase()))nm=(br+" "+nm).trim();if(pr.quantity)nm=(nm+" "+pr.quantity).trim();return nm}}catch(e){}
+  return""}
+async function handleBarcode(code){
+  const known=(S.products||{})[code];
+  const base={type:"expense",status:"done",accountId:(S.accounts[0]||{}).id,barcode:code,date:today()};
+  if(known){txSheet(null,cleanObj(Object.assign(base,{note:known.name,category:known.category,catManual:true,amount:known.price})));toast("Known product. Check the price");return}
+  toast("Looking up product…");
+  const name=await lookupProduct(code);
+  const cat=name?(guessCategory(name,"expense")||"Groceries"):"";
+  txSheet(null,cleanObj(Object.assign(base,{note:name,category:cat,catManual:!!cat})));
+  toast(name?"Found: "+name:"Product not found. Type its name and it will be remembered")}
+window.ledgerScanResult=function(kind,data){
+  if(kind==="cancel")return;
+  if(kind==="error"){closeSheet();toast(data||"Scan failed");return}
+  if(kind==="receipt"){if(!String(data).trim()){toast("No text found. Try a clearer, brighter photo");return}
+    const pre=parseReceipt(data);closeSheet();txSheet(null,pre);toast(pre.amount?"Scanned. Check the details":"Couldn't find the total. Enter it");return}
+  if(kind==="barcode"){closeSheet();handleBarcode(String(data))}};
+
 /* ---------- events ---------- */
 function go(t){tab=t;try{if(location.hash!=="#"+t)history.replaceState(null,"","#"+t)}catch(e){}render();window.scrollTo(0,0)}
 function setAnswer(q){lastAnswer=ask(q);const el=$("#answer");if(el){el.innerHTML=lastAnswer;el.hidden=!lastAnswer}}
-const blank=()=>({accounts:[],txns:[],items:[],budgets:{},settings:{currency:S.settings.currency,name:S.settings.name,pinHash:S.settings.pinHash,bio:S.settings.bio}});
+const blank=()=>({accounts:[],txns:[],items:[],products:{},budgets:{},settings:{currency:S.settings.currency,name:S.settings.name,pinHash:S.settings.pinHash,bio:S.settings.bio}});
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const act=el.dataset.act,id=el.dataset.id;
   switch(act){
     case"close":closeSheet();break;
+    case"scan":scanSheet();break;
+    case"scancam":try{KoshAndroid.scanReceipt("camera")}catch(e){toast("Update the app to scan")}break;
+    case"scangal":try{KoshAndroid.scanReceipt("gallery")}catch(e){toast("Update the app to scan")}break;
+    case"scancode":try{KoshAndroid.scanBarcode()}catch(e){toast("Update the app to scan")}break;
     case"go":go(el.dataset.tab);break;
     case"add":txSheet();break;
     case"settype":readForm();F.type=el.dataset.v;if(!F.catManual&&F.type!=="transfer")F.category=guessCategory(F.note||"",F.type)||"";if(F.type==="transfer"&&F.toAccountId===F.accountId){const o=S.accounts.find(a=>a.id!==F.accountId);F.toAccountId=o?o.id:""}syncForm();break;
@@ -828,7 +933,7 @@ window.koshBack=function(){if(!$("#lock").hidden)return false;if(!$("#sheet").hi
 
 const h0=location.hash.slice(1);if(["home","accounts","activity","insights"].includes(h0))tab=h0;
 setFmt();render();if(S.settings.pinHash)showLock();
-window.__kosh={parseSmart,ask,insights,totals,range,wealth,dues,get S(){return S}};
+window.__kosh={parseReceipt,handleBarcode,parseSmart,ask,insights,totals,range,wealth,dues,get S(){return S}};
 })();
 </script>
 </body></html>

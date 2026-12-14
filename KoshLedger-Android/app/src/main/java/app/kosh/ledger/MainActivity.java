@@ -18,6 +18,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import androidx.core.content.FileProvider;
+import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -37,6 +45,9 @@ public class MainActivity extends Activity {
     private static final String BASE_URL = "https://account-ledger.app/";
     private static final String MARKER = "<title>Account Ledger</title>";
     private static final int PICK_FILE = 42;
+    private static final int REQ_CAMERA = 43;
+    private static final int REQ_GALLERY = 44;
+    private Uri cameraUri;
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
@@ -122,6 +133,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_CAMERA || req == REQ_GALLERY) {
+            Uri u = req == REQ_CAMERA ? cameraUri : (data != null ? data.getData() : null);
+            if (res == RESULT_OK && u != null) readReceipt(u); else scanDone("cancel", "");
+            return;
+        }
         if (req == PICK_FILE && fileCallback != null) {
             Uri[] r = (res == RESULT_OK && data != null && data.getData() != null) ? new Uri[]{data.getData()} : null;
             fileCallback.onReceiveValue(r);
@@ -178,7 +194,64 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void scanDone(String kind, String payload) {
+        web.evaluateJavascript("window.ledgerScanResult && window.ledgerScanResult(" + JSONObject.quote(kind) + "," + JSONObject.quote(payload == null ? "" : payload) + ")", null);
+    }
+
+    private void readReceipt(Uri uri) {
+        try {
+            InputImage img = InputImage.fromFilePath(this, uri);
+            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(img)
+                    .addOnSuccessListener(t -> scanDone("receipt", t.getText()))
+                    .addOnFailureListener(e -> scanDone("error", "Couldn't read that photo: " + e.getMessage()));
+        } catch (Exception e) {
+            scanDone("error", "Couldn't open that photo: " + e.getMessage());
+        }
+    }
+
     class Bridge {
+        @JavascriptInterface
+        public boolean canScan() { return true; }
+
+        @JavascriptInterface
+        public void scanReceipt(String source) {
+            runOnUiThread(() -> {
+                try {
+                    if ("gallery".equals(source)) {
+                        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                        i.setType("image/*");
+                        startActivityForResult(Intent.createChooser(i, "Choose a receipt photo"), REQ_GALLERY);
+                    } else {
+                        File dir = new File(getCacheDir(), "scans");
+                        dir.mkdirs();
+                        File f = new File(dir, "receipt-" + System.currentTimeMillis() + ".jpg");
+                        cameraUri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                        Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+                        i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, cameraUri);
+                        i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivityForResult(i, REQ_CAMERA);
+                    }
+                } catch (Exception e) {
+                    scanDone("error", "Couldn't open the camera: " + e.getMessage());
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void scanBarcode() {
+            runOnUiThread(() -> {
+                try {
+                    GmsBarcodeScanner sc = GmsBarcodeScanning.getClient(MainActivity.this, new GmsBarcodeScannerOptions.Builder().build());
+                    sc.startScan()
+                            .addOnSuccessListener((Barcode b) -> scanDone("barcode", b.getRawValue()))
+                            .addOnCanceledListener(() -> scanDone("cancel", ""))
+                            .addOnFailureListener(e -> scanDone("error", "Barcode scanner isn't available: " + e.getMessage()));
+                } catch (Exception e) {
+                    scanDone("error", "Barcode scanner isn't available: " + e.getMessage());
+                }
+            });
+        }
+
         @JavascriptInterface
         public String appVersion() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
