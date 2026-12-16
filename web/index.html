@@ -276,6 +276,38 @@ a{color:var(--acc)}
 .hbtns{display:flex;gap:8px}
 .scanopt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:16px;border:1px solid var(--line-hi);border-radius:12px;background:var(--surface);width:100%}
 .scanopt b{font-size:16px}.scanopt span{font-size:13px;color:var(--muted)}
+
+/* settings + reports */
+.prof{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.av{width:48px;height:48px;border-radius:50%;background:var(--acc);color:#000;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+.stx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.stx b{font-size:15px;font-weight:700;color:var(--fg)}
+.stx small{font-size:12.5px;color:var(--muted);line-height:1.35}
+.slabel{font-size:12px;font-weight:600;color:var(--muted);margin:6px 4px -4px;letter-spacing:.02em}
+.sgroup{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;color:var(--fg);text-decoration:none}
+.srow+.srow{border-top:1px solid var(--line)}
+.srow em{font-style:normal;font-size:12px;color:var(--muted);flex:none}
+.srow.static{cursor:default}
+.sic{width:36px;height:36px;border-radius:10px;background:#16161a;display:grid;place-items:center;flex:none}
+.sic svg{width:19px;height:19px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chv{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.iconbtn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+.stprev{font-size:13px;color:var(--muted);padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.stprev b{color:var(--fg)}
+.itrhead{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.itrhead small{font-size:12px;color:var(--muted)}
+.itrhead strong{font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--acc);font-variant-numeric:tabular-nums}
+.itrhead span{font-size:13px;color:var(--muted)}
+.tcmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tcmp>div{display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.tcmp>div.best{border-color:var(--acc)}
+.tcmp small{font-size:12px;color:var(--muted)}.tcmp b{font-size:18px;font-variant-numeric:tabular-nums}.tcmp i{font-style:normal;font-size:12px;color:var(--muted)}
+.tbl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:4px 14px}
+.tl{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:14px}
+.tl+.tl{border-top:1px solid var(--line)}.tl b{font-variant-numeric:tabular-nums}
+.tl.tot{font-weight:800}.tl.tot b{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -316,7 +348,7 @@ a{color:var(--acc)}
 (function(){
 "use strict";
 const KEY="kosh.ledger.v1";
-const APP_VERSION="5.0";
+const APP_VERSION="6.0";
 const RELEASES="https://github.com/t58814403-cyber/kosh-ledger/releases/latest";
 const CATS={
   expense:["Food & Dining","Groceries","Transport","Fuel","Shopping","Bills & Utilities","Rent","Entertainment","Health","Education","Travel","EMI & Loans","Investments","Other"],
@@ -363,7 +395,7 @@ const isDue=t=>t.status==="due";
 
 let S=load();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.accounts))return norm(d)}}catch(e){}return seed()}
-function norm(d){d.txns=d.txns||[];d.items=d.items||[];d.products=d.products||{};d.budgets=d.budgets||{};d.settings=Object.assign({currency:"INR",name:""},d.settings||{});return d}
+function norm(d){d.txns=d.txns||[];d.items=d.items||[];d.products=d.products||{};d.budgets=d.budgets||{};d.tax=d.tax||{};d.settings=Object.assign({currency:"INR",name:""},d.settings||{});return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 let NF;
@@ -749,23 +781,311 @@ const hasBridge=()=>!!window.KoshAndroid;
 function bioStatus(){if(!hasBridge())return"browser";try{if(KoshAndroid.biometricStatus)return KoshAndroid.biometricStatus();return"old_app"}catch(e){return"old_app"}}
 const BIO_MSG={browser:"Fingerprint unlock works in the Android app.",old_app:"Your installed app is too old for fingerprint. Tap Get latest app below and install it.",none_enrolled:"No fingerprint is saved on this phone. Add one in your phone's Settings → Security, then come back.",no_hardware:"This phone doesn't have a fingerprint sensor.",old_android:"Fingerprint unlock needs Android 10 or newer.",unavailable:"The fingerprint sensor is busy or unavailable right now. Try again in a moment."};
 function appVer(){try{return KoshAndroid.appVersion?KoshAndroid.appVersion():"1.3 or older"}catch(e){return"?"}}
-function settingsSheet(){const json=JSON.stringify(S);const bs=bioStatus();
+const backBtn=`<button class="iconbtn" data-act="settings" aria-label="Back to settings"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+const IC={
+  doc:'<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',
+  tax:'<svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
+  bud:'<svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M4 7l3-3h10l3 3M16 13h2"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  save:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  app:'<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>'};
+const chev='<svg class="chv" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const srow=(act,ic,t,sub,extra)=>`<button class="srow" data-act="${act}"><span class="sic">${IC[ic]}</span><span class="stx"><b>${t}</b><small>${sub}</small></span>${extra?`<em>${extra}</em>`:""}${chev}</button>`;
+function settingsSheet(){
+  const nm=S.settings.name||"",ini=(nm.trim()[0]||"A").toUpperCase();
+  const lockTxt=S.settings.pinHash?(S.settings.bio?"PIN and fingerprint":"PIN on"):"Off";
   openSheet(`<div class="sheet-head"><h2>Settings</h2>${close$}</div>
-  <div class="setgroup"><h3>Profile</h3><div class="row2"><div class="field"><label for="sName">Your name</label><input id="sName" value="${esc(S.settings.name)}" placeholder="Optional"></div>
-   <div class="field"><label for="sCur">Currency</label><select id="sCur">${["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY"].map(c=>`<option${c===S.settings.currency?" selected":""}>${c}</option>`).join("")}</select></div></div><button class="ghost" data-act="saveprof">Save profile</button></div>
-  <div class="setgroup"><h3>App lock</h3><p>${S.settings.pinHash?"A PIN is set. The app asks for it when it opens and after 1 minute away.":"Protect your ledger with a 4-digit PIN."}</p>
+  <button class="prof" data-act="profile"><span class="av">${esc(ini)}</span><span class="stx"><b>${esc(nm||"Add your name")}</b><small>Currency ${esc(S.settings.currency)} · Data stays on this phone</small></span>${chev}</button>
+  <div class="slabel">Reports and tax</div>
+  <div class="sgroup">
+   ${srow("stmt","doc","Account statement","PDF for any month or dates")}
+   ${srow("itr","tax","Tax and ITR helper","Estimate tax, get a filing summary")}
+   ${srow("budgets","bud","Budgets","Monthly limits per category")}
+  </div>
+  <div class="slabel">Security</div>
+  <div class="sgroup">${srow("sec","lock","App lock","PIN and fingerprint",lockTxt)}</div>
+  <div class="slabel">Your data</div>
+  <div class="sgroup">${srow("datam","save","Backup and restore","Save, copy or restore your ledger")}</div>
+  <div class="slabel">About</div>
+  <div class="sgroup">
+   <div class="srow static"><span class="sic">${IC.info}</span><span class="stx"><b>Version</b><small>Screens ${APP_VERSION}${hasBridge()?" · App "+esc(appVer()):""}</small></span></div>
+   <a class="srow" href="${RELEASES}" target="_blank" rel="noopener"><span class="sic">${IC.app}</span><span class="stx"><b>Get latest app</b><small>Screens update by themselves. New phone features need this.</small></span>${chev}</a>
+  </div>`)}
+function profileSheet(){
+  openSheet(`<div class="sheet-head">${backBtn}<h2>Profile</h2>${close$}</div>
+  <div class="row2"><div class="field"><label for="sName">Your name</label><input id="sName" value="${esc(S.settings.name)}" placeholder="Shown on statements"></div>
+  <div class="field"><label for="sCur">Currency</label><select id="sCur">${["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY"].map(c=>`<option${c===S.settings.currency?" selected":""}>${c}</option>`).join("")}</select></div></div>
+  <button class="primary" data-act="saveprof">Save</button>`)}
+function secSheet(){const bs=bioStatus();
+  openSheet(`<div class="sheet-head">${backBtn}<h2>App lock</h2>${close$}</div>
+  <div class="setgroup"><h3>PIN</h3><p>${S.settings.pinHash?"A PIN is set. The app asks for it when it opens and after 1 minute away.":"Protect your ledger with a 4-digit PIN."}</p>
    <div class="field"><label for="sPin">${S.settings.pinHash?"New PIN":"PIN"}</label><input id="sPin" type="password" inputmode="numeric" maxlength="4" placeholder="4 digits"></div>
-   <div class="btnrow"><button class="ghost" data-act="setpin">${S.settings.pinHash?"Change PIN":"Set PIN"}</button>${S.settings.pinHash?`<button class="danger" data-act="rmpin">Remove PIN</button>`:""}</div>
-   ${bs==="ok"?(S.settings.pinHash?`<div class="toggle"><span><b>Unlock with fingerprint</b><br><small>Your PIN still works as a backup.</small></span><label class="switch" for="sBio"><input type="checkbox" id="sBio" aria-label="Unlock with fingerprint"${S.settings.bio?" checked":""}><i></i></label></div><button class="ghost" data-act="testbio">Test fingerprint</button><p id="bioMsg"></p>`:`<p>Set a PIN first, then you can turn on fingerprint unlock.</p>`):`<p><b style="color:var(--fg)">Fingerprint:</b> ${esc(BIO_MSG[bs]||BIO_MSG.unavailable)}</p>`}</div>
-  <div class="setgroup"><h3>Backup</h3><p>Your data stays on this device. Copy or share this backup and keep it somewhere safe.</p>
+   <div class="btnrow"><button class="ghost" data-act="setpin">${S.settings.pinHash?"Change PIN":"Set PIN"}</button>${S.settings.pinHash?`<button class="danger" data-act="rmpin">Remove PIN</button>`:""}</div></div>
+  <div class="setgroup"><h3>Fingerprint</h3>
+   ${bs==="ok"?(S.settings.pinHash?`<div class="toggle"><span><b>Unlock with fingerprint</b><br><small>Your PIN still works as a backup.</small></span><label class="switch" for="sBio"><input type="checkbox" id="sBio" aria-label="Unlock with fingerprint"${S.settings.bio?" checked":""}><i></i></label></div><button class="ghost" data-act="testbio">Test fingerprint</button><p id="bioMsg"></p>`:`<p>Set a PIN first, then you can turn on fingerprint unlock.</p>`):`<p>${esc(BIO_MSG[bs]||BIO_MSG.unavailable)}</p>`}</div>`)}
+function dataSheet(){const json=JSON.stringify(S);
+  openSheet(`<div class="sheet-head">${backBtn}<h2>Your data</h2>${close$}</div>
+  <div class="setgroup"><h3>Backup</h3><p>Your data stays on this device. Save or copy this backup and keep it somewhere safe.</p>
    <div class="field"><textarea id="bk" readonly aria-label="Backup data">${esc(json)}</textarea></div>
    <div class="btnrow"><button class="ghost" data-act="copybk">Copy backup</button><button class="ghost" data-act="sharebk">Share / save</button></div></div>
   <div class="setgroup"><h3>Restore</h3><p>Paste a backup or choose a backup file. This replaces everything here.</p>
    <div class="field"><textarea id="rs" placeholder="Paste backup text here" aria-label="Backup to restore"></textarea></div>
    <div class="field"><label for="rsFile">Or pick a file</label><input type="file" id="rsFile" accept=".json,.txt,application/json,text/plain"></div>
    <p class="err" id="rsErr"></p><button class="ghost" data-act="restore">Restore backup</button></div>
-  <div class="setgroup"><h3>About</h3><p>Screens version ${APP_VERSION}${hasBridge()?` · App version ${esc(appVer())}. Screen updates install by themselves when you open the app with internet on.`:"."}</p><a class="ghost" style="text-align:center;text-decoration:none" href="${RELEASES}" target="_blank" rel="noopener">Get latest app</a></div>
-  <div class="setgroup"><h3>Data</h3><div class="btnrow"><button class="ghost" data-act="loadsample">Load sample data</button><button class="danger" data-act="wipe">Erase everything</button></div></div>`)}
+  <div class="setgroup"><h3>Reset</h3><div class="btnrow"><button class="ghost" data-act="loadsample">Load sample data</button><button class="danger" data-act="wipe">Erase everything</button></div></div>`)}
+
+/* ---------- PDF writer (no libraries) ---------- */
+function makePdf(){
+  const W=595,H=842,pages=[];let cur="";
+  const enc=s=>String(s==null?"":s).replace(/₹/g,"Rs.").replace(/€/g,"EUR ").replace(/£/g,"GBP ").replace(/¥/g,"JPY ").replace(/[−–—]/g,"-").replace(/→/g,">").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7e]/g,"?");
+  const pe=s=>enc(s).replace(/([\\()])/g,"\\$1");
+  function tw(s,size,bold){let w=0;for(const ch of enc(s)){let c=.5;
+    if("il.,:;'|!".includes(ch))c=.25;else if("fjtI()[]/-".includes(ch))c=.32;else if(ch===" ")c=.28;else if("mMwW".includes(ch))c=.82;
+    else if(/[0-9]/.test(ch))c=.556;else if(/[A-Z]/.test(ch))c=.67;w+=c}return w*size*(bold?1.06:1)}
+  const col=c=>c.map(v=>v.toFixed(3)).join(" ");
+  const api={W,H,tw,
+    page(){if(cur)pages.push(cur);cur=""},
+    text(x,y,s,o){o=o||{};const size=o.size||9,bold=!!o.bold;let px=x;const w=tw(s,size,bold);
+      if(o.align==="right")px=x-w;else if(o.align==="center")px=x-w/2;
+      cur+=`BT /${bold?"F2":"F1"} ${size} Tf ${col(o.color||[0,0,0])} rg ${px.toFixed(2)} ${(H-y).toFixed(2)} Td (${pe(s)}) Tj ET\n`},
+    rect(x,y,w,h,c){cur+=`${col(c)} rg ${x.toFixed(2)} ${(H-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f\n`},
+    line(x1,y1,x2,y2,c,lw){cur+=`${col(c||[.8,.8,.8])} RG ${lw||.5} w ${x1.toFixed(2)} ${(H-y1).toFixed(2)} m ${x2.toFixed(2)} ${(H-y2).toFixed(2)} l S\n`},
+    fit(s,maxw,size,bold){s=enc(s);if(tw(s,size,bold)<=maxw)return s;while(s.length>1&&tw(s+"...",size,bold)>maxw)s=s.slice(0,-1);return s+"..."},
+    build(footer){if(cur)pages.push(cur);cur="";const n=pages.length;
+      const objs=[];const add=s=>{objs.push(s);return objs.length};
+      add("<< /Type /Catalog /Pages 2 0 R >>");add("");
+      add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+      add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+      const kids=[];
+      pages.forEach((p,i)=>{
+        const foot=`BT /F1 8 Tf 0.5 0.5 0.5 rg 40 24 Td (${pe(footer)}) Tj ET\nBT /F1 8 Tf 0.5 0.5 0.5 rg ${(W-40-tw("Page "+(i+1)+" of "+n,8)).toFixed(2)} 24 Td (Page ${i+1} of ${n}) Tj ET\n`;
+        const body=p+foot;const cid=objs.length+2;
+        add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`);
+        add(`<< /Length ${body.length} >>\nstream\n${body}endstream`);kids.push(cid-1)});
+      objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${n} >>`;
+      let out="%PDF-1.4\n";const off=[];
+      objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+      const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("");
+      out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;return out}};
+  return api}
+function outPdf(name,str){
+  try{
+    if(hasBridge()){
+      if(!KoshAndroid.savePdf){toast("Install the latest app to download PDFs");return}
+      KoshAndroid.savePdf(name,btoa(str));return}
+    const bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+    const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast("PDF ready")
+  }catch(e){toast("Could not create the PDF")}}
+const pdate=s=>s?s.slice(8,10)+" "+MON[+s.slice(5,7)-1]+" "+s.slice(0,4):"";
+const pnum=n=>fmt(Math.abs(n));
+const INK=[.07,.07,.08],MUT=[.42,.42,.45],ORG=[1,.35,.12],LINE=[.85,.85,.87],SOFT=[.96,.96,.97],GRN=[.05,.5,.25],RED=[.75,.15,.1];
+
+/* ---------- statement of account ---------- */
+function stmtRange(v){const n=new Date(),y=n.getFullYear(),m=n.getMonth();
+  if(v.startsWith("m:")){const [yy,mm]=v.slice(2).split("-").map(Number);return[iso(new Date(yy,mm-1,1)),iso(new Date(yy,mm,0))]}
+  if(v==="last3")return[iso(new Date(y,m-2,1)),iso(new Date(y,m+1,0))];
+  if(v==="fy"){const r=range("fy");return[r[0],r[1]]}
+  if(v==="lastfy"){const f=(m>=3?y:y-1)-1;return[iso(new Date(f,3,1)),iso(new Date(f+1,2,31))]}
+  if(v==="all")return["0000-00-00","9999-12-31"];
+  return null}
+function stmtData(from,to,accId){
+  const all=from<"1900";const dayBefore=all?null:addDays(from,-1);
+  const open=all?Object.fromEntries(S.accounts.map(a=>[a.id,+a.opening||0])):balances(dayBefore);
+  const accs=S.accounts.filter(a=>!accId||a.id===accId);
+  const toCap=to>"9000"?today():to;
+  const close=balances(toCap);
+  const txs=S.txns.filter(t=>!isDue(t)&&t.date>=from&&t.date<=to&&(!accId||t.accountId===accId||t.toAccountId===accId))
+    .sort((a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0));
+  let inn=0,out=0;
+  txs.forEach(t=>{const v=+t.amount||0;
+    if(t.type==="income")inn+=v;else if(t.type==="expense")out+=v;
+    else if(accId){if(t.toAccountId===accId)inn+=v;else out+=v}});
+  const op=accs.reduce((s,a)=>s+(open[a.id]||0),0),cl=accs.reduce((s,a)=>s+(close[a.id]||0),0);
+  const pend=dues().filter(t=>!accId||t.accountId===accId||t.toAccountId===accId);
+  return{accs,open,close,txs,inn,out,op,cl,pend,all}}
+function pdfHeader(p,title,sub){
+  p.rect(0,0,p.W,86,[0,0,0]);
+  p.rect(40,26,5,26,ORG);p.rect(48,34,5,18,[1,1,1]);p.rect(56,42,5,10,ORG);
+  p.text(72,40,"Account Ledger",{size:15,bold:true,color:[1,1,1]});
+  p.text(72,54,title,{size:9,color:[.75,.75,.78]});
+  p.text(p.W-40,40,sub[0],{size:10,bold:true,color:[1,1,1],align:"right"});
+  p.text(p.W-40,54,sub[1]||"",{size:9,color:[.75,.75,.78],align:"right"})}
+function buildStatement(from,to,accId,label){
+  const D=stmtData(from,to,accId),p=makePdf();p.page();
+  const acc=accId?accById(accId):null,who=S.settings.name||"Account holder";
+  pdfHeader(p,"Statement of Account",[who,"Generated "+pdate(today())]);
+  let y=112;
+  p.text(40,y,"Period",{size:8,color:MUT});p.text(40,y+13,(D.all?"All time":pdate(from)+" to "+pdate(to)),{size:11,bold:true});
+  p.text(300,y,"Account",{size:8,color:MUT});p.text(300,y+13,acc?acc.name:"All accounts ("+S.accounts.length+")",{size:11,bold:true});
+  y+=34;
+  const box=(x,w,t,v,c)=>{p.rect(x,y,w,44,SOFT);p.text(x+10,y+16,t,{size:8,color:MUT});p.text(x+10,y+34,v,{size:12,bold:true,color:c||INK})};
+  const bw=(515-30)/4;
+  box(40,bw,"Opening balance",pnum(D.op)+(D.op<0?" Dr":""));box(40+bw+10,bw,"Money in",pnum(D.inn),GRN);box(40+2*(bw+10),bw,"Money out",pnum(D.out),RED);box(40+3*(bw+10),bw,"Closing balance",pnum(D.cl)+(D.cl<0?" Dr":""));
+  y+=60;
+  p.text(40,y,"Amounts in "+(S.settings.currency||"INR")+". Closing balance includes everything recorded up to "+(to>"9000"?"today":pdate(to))+".",{size:7.5,color:MUT});
+  y+=18;
+  // accounts table
+  if(!acc&&D.accs.length){
+    p.text(40,y,"Accounts",{size:10,bold:true});y+=8;
+    p.rect(40,y,515,18,SOFT);
+    [["Account",46,"left"],["Opening",330,"right"],["Closing",420,"right"],["Change",549,"right"]].forEach(c=>p.text(c[1],y+12,c[0],{size:8,bold:true,color:MUT,align:c[2]}));
+    y+=18;
+    D.accs.forEach(a=>{if(y>770){p.page();y=50}
+      const o=D.open[a.id]||0,c=D.close[a.id]||0;
+      p.text(46,y+12,p.fit(a.name+"  ("+a.type+")",270,9),{size:9});
+      p.text(330,y+12,pnum(o)+(o<0?" Dr":""),{size:9,align:"right"});p.text(420,y+12,pnum(c)+(c<0?" Dr":""),{size:9,align:"right"});
+      p.text(549,y+12,(c-o>=0?"+":"-")+pnum(c-o),{size:9,align:"right",color:c-o>=0?GRN:RED});
+      p.line(40,y+18,555,y+18,LINE);y+=18});
+    y+=14}
+  // transactions
+  const heads=()=>{p.rect(40,y,515,18,[0,0,0]);
+    p.text(46,y+12,"Date",{size:8,bold:true,color:[1,1,1]});p.text(100,y+12,"Details",{size:8,bold:true,color:[1,1,1]});
+    if(!acc)p.text(330,y+12,"Account",{size:8,bold:true,color:[1,1,1]});
+    p.text(acc?400:440,y+12,"Out",{size:8,bold:true,color:[1,1,1],align:"right"});p.text(acc?470:500,y+12,"In",{size:8,bold:true,color:[1,1,1],align:"right"});
+    if(acc)p.text(549,y+12,"Balance",{size:8,bold:true,color:[1,1,1],align:"right"});y+=18};
+  if(y>720){p.page();y=50}
+  p.text(40,y,"Transactions ("+D.txs.length+")",{size:10,bold:true});y+=8;heads();
+  let run=D.open[accId]||0;
+  if(acc){p.text(100,y+12,"Opening balance",{size:8.5,color:MUT});p.text(549,y+12,pnum(run)+(run<0?" Dr":""),{size:8.5,align:"right",color:MUT});p.line(40,y+18,555,y+18,LINE);y+=18}
+  if(!D.txs.length){p.text(46,y+14,"No transactions in this period.",{size:9,color:MUT});y+=24}
+  D.txs.forEach(t=>{if(y>790){p.page();y=50;heads()}
+    const v=+t.amount||0;let outv=0,inv=0,det=t.note||t.category||"";
+    if(t.type==="income")inv=v;else if(t.type==="expense")outv=v;
+    else{const a1=accById(t.accountId),a2=accById(t.toAccountId);det="Transfer: "+(a1?a1.name:"?")+" > "+(a2?a2.name:"?")+(t.note?" - "+t.note:"");
+      if(acc){if(t.toAccountId===accId)inv=v;else outv=v}}
+    if(acc)run+=inv-outv;
+    const cat=t.type==="transfer"||!t.category||t.category===det?"":"  ["+t.category+"]";
+    p.text(46,y+12,pdate(t.date).slice(0,6),{size:8.5});
+    p.text(100,y+12,p.fit(det+cat,acc?285:222,8.5),{size:8.5});
+    if(!acc){const a=accById(t.accountId);p.text(330,y+12,p.fit(a?a.name:"",90,8.5),{size:8.5,color:MUT});
+      if(t.type==="transfer")p.text(500,y+12,"("+pnum(v)+")",{size:8.5,align:"right",color:MUT})}
+    if(outv)p.text(acc?400:440,y+12,pnum(outv),{size:8.5,align:"right",color:RED});
+    if(inv)p.text(acc?470:500,y+12,pnum(inv),{size:8.5,align:"right",color:GRN});
+    if(acc)p.text(549,y+12,pnum(run)+(run<0?" Dr":""),{size:8.5,align:"right"});
+    p.line(40,y+18,555,y+18,LINE);y+=18});
+  if(!acc&&D.txs.some(t=>t.type==="transfer")){y+=4;p.text(40,y+8,"Amounts in brackets are transfers between your own accounts. They do not change your combined balance.",{size:7.5,color:MUT});y+=14}
+  // dues
+  if(D.pend.length){y+=14;if(y>740){p.page();y=50}
+    p.text(40,y,"Pending dues (not yet in balances)",{size:10,bold:true});y+=8;
+    D.pend.forEach(t=>{if(y>790){p.page();y=50}
+      const rec=t.type==="income";p.text(46,y+12,pdate(t.date),{size:8.5});p.text(120,y+12,p.fit((t.note||t.category||"")+"",250,8.5),{size:8.5});
+      p.text(400,y+12,rec?"To receive":"To pay",{size:8.5,color:MUT});p.text(549,y+12,pnum(+t.amount||0),{size:8.5,align:"right",color:rec?GRN:RED});p.line(40,y+18,555,y+18,LINE);y+=18})}
+  return p.build("Account Ledger statement - made from entries on this phone. Not a bank document.")}
+
+function stmtMonths(){const out=[],n=new Date();for(let i=0;i<14;i++){const d=new Date(n.getFullYear(),n.getMonth()-i,1);out.push([iso(d).slice(0,7),MON[d.getMonth()]+" "+d.getFullYear()])}return out}
+let ST={p:"m:"+today().slice(0,7),acc:"",from:"",to:""};
+function stmtSel(){const v=$("#stP")?$("#stP").value:ST.p;ST.p=v;ST.acc=$("#stA")?$("#stA").value:ST.acc;
+  let r=v==="custom"?[ $("#stF").value||ST.from||today().slice(0,8)+"01", $("#stT").value||ST.to||today()]:stmtRange(v);
+  if(v==="custom"){ST.from=r[0];ST.to=r[1]}return r}
+function stmtPreview(){const r=stmtSel(),el=$("#stPrev");if(!el)return;
+  if(r[0]>r[1]){el.textContent="The start date is after the end date.";return}
+  const D=stmtData(r[0],r[1],ST.acc);el.innerHTML=`<b>${D.txs.length}</b> entries · Money in <b style="color:var(--pos)">${fmt(D.inn)}</b> · Money out <b style="color:var(--neg)">${fmt(D.out)}</b>`}
+function stmtSheet(){
+  const ms=stmtMonths();
+  openSheet(`<div class="sheet-head">${backBtn}<h2>Statement</h2>${close$}</div>
+  <p class="hint">Create a PDF statement of your accounts for any month or dates. Save it or share it from your phone.</p>
+  <div class="field"><label for="stP">Period</label><select id="stP">
+   <optgroup label="Month">${ms.map(m=>`<option value="m:${m[0]}"${ST.p==="m:"+m[0]?" selected":""}>${m[1]}</option>`).join("")}</optgroup>
+   <optgroup label="Longer"><option value="last3"${ST.p==="last3"?" selected":""}>Last 3 months</option><option value="fy"${ST.p==="fy"?" selected":""}>This financial year</option><option value="lastfy"${ST.p==="lastfy"?" selected":""}>Last financial year</option><option value="all"${ST.p==="all"?" selected":""}>All time</option><option value="custom"${ST.p==="custom"?" selected":""}>Choose dates…</option></optgroup></select></div>
+  <div class="row2" id="stCustom"${ST.p==="custom"?"":" hidden"}><div class="field"><label for="stF">From</label><input type="date" id="stF" value="${ST.from||today().slice(0,8)+"01"}"></div><div class="field"><label for="stT">To</label><input type="date" id="stT" value="${ST.to||today()}"></div></div>
+  <div class="field"><label for="stA">Account</label><select id="stA"><option value="">All accounts</option>${S.accounts.map(a=>`<option value="${a.id}"${ST.acc===a.id?" selected":""}>${esc(a.name)}</option>`).join("")}</select></div>
+  <div class="stprev" id="stPrev"></div>
+  <button class="primary" data-act="mkstmt">Create PDF</button>
+  <p class="hint">Pick one account to also see a running balance after every entry.</p>`);stmtPreview()}
+
+/* ---------- tax / ITR helper ---------- */
+const TAXCATS={on:["Salary","Business","Freelance","Interest"],off:["Refund","Gift","Other Income"]};
+const fyStart=()=>{const n=new Date();return n.getMonth()>=3?n.getFullYear():n.getFullYear()-1};
+const fyLabel=f=>f+"-"+String(f+1).slice(2);
+let ITR_FY=null;
+function taxCfg(fy){S.tax=S.tax||{};if(!S.tax[fy])S.tax[fy]={age:"u60",c80:0,d80:0,oth:0,bexp:0,tds:0,adv:0};return S.tax[fy]}
+function catOn(c){const m=S.settings.taxInc||{};return c in m?!!m[c]:TAXCATS.on.includes(c)}
+function slabTax(x,sl){let tax=0,lo=0;for(const[up,r]of sl){if(x>lo)tax+=(Math.min(x,up)-lo)*r;lo=up;if(x<=up)break}return tax}
+const SL_NEW=[[400000,0],[800000,.05],[1200000,.1],[1600000,.15],[2000000,.2],[2400000,.25],[Infinity,.3]];
+const SL_OLD={u60:[[250000,0],[500000,.05],[1000000,.2],[Infinity,.3]],s60:[[300000,0],[500000,.05],[1000000,.2],[Infinity,.3]],s80:[[500000,0],[1000000,.2],[Infinity,.3]]};
+function itrCalc(fy){
+  const c=taxCfg(fy),from=fy+"-04-01",to=(fy+1)+"-03-31";
+  const tr=totals(from,to);const cats=Object.entries(tr.incCat).sort((a,b)=>b[1]-a[1]);
+  const inc=cats.filter(([k])=>catOn(k));
+  const salary=tr.incCat.Salary&&catOn("Salary")?tr.incCat.Salary:0;
+  const biz=(catOn("Business")?tr.incCat.Business||0:0)+(catOn("Freelance")?tr.incCat.Freelance||0:0);
+  const other=inc.filter(([k])=>!["Salary","Business","Freelance"].includes(k)).reduce((s,[,v])=>s+v,0);
+  const bexp=Math.min(+c.bexp||0,biz);const bnet=biz-bexp;
+  const stdN=Math.min(salary,75000),stdO=Math.min(salary,50000);
+  const grossN=Math.max(0,salary-stdN)+bnet+other,grossO=Math.max(0,salary-stdO)+bnet+other;
+  const c80=Math.min(+c.c80||0,150000),ded=c80+(+c.d80||0)+(+c.oth||0);
+  const txN=Math.round(grossN),txO=Math.max(0,Math.round(grossO-ded));
+  let tN=slabTax(txN,SL_NEW);if(txN<=1200000)tN=Math.max(0,tN-Math.min(tN,60000));else tN=Math.min(tN,txN-1200000);
+  let tO=slabTax(txO,SL_OLD[c.age]||SL_OLD.u60);if(txO<=500000)tO=Math.max(0,tO-Math.min(tO,12500));
+  const fin=t=>Math.round(t*1.04/10)*10;
+  const totN=fin(tN),totO=fin(tO),paid=(+c.tds||0)+(+c.adv||0);
+  const best=totN<=totO?"new":"old";
+  const form=biz>0?"ITR-3 (or ITR-4 if you choose presumptive tax)":"ITR-1 (Sahaj)";
+  return{fy,c,from,to,cats,salary,biz,bexp,bnet,other,stdN,stdO,grossN,grossO,c80,ded,txN,txO,tN,tO,totN,totO,paid,best,form,all:tr,
+    invest:tr.byCat["Investments"]||0,big:Math.max(txN,txO)>5000000}}
+function dueInfo(fy){const due=(fy+1)+"-07-31",late=(fy+1)+"-12-31",t=today();
+  const d=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000);
+  if(fy>=fyStart())return"This year is still running. Returns for it are filed after 31 March "+(fy+1)+".";
+  if(t<=due)return`Usual due date is ${pdate(due)} (${d(t,due)} days left).`;
+  if(t<=late)return`The usual due date of ${pdate(due)} has passed. You can still file late until ${pdate(late)} (${d(t,late)} days left) with a late fee.`;
+  return"The late-filing window has passed. Check the Income Tax portal for what is still possible."}
+function itrOut(){const r=itrCalc(ITR_FY),el=$("#itrOut");if(!el)return;const m=fmt;
+  const pay=(t)=>t-r.paid;
+  const line=(a,b,s)=>`<div class="tl${s?" "+s:""}"><span>${a}</span><b>${b}</b></div>`;
+  el.innerHTML=`<div class="itrhead"><small>Estimated tax for FY ${fyLabel(r.fy)}</small><strong>${m(r.best==="new"?r.totN:r.totO)}</strong><span>${r.best==="new"?"New regime":"Old regime"} is lower${Math.abs(r.totN-r.totO)>0?" by "+m(Math.abs(r.totN-r.totO)):""}</span></div>
+  <div class="tcmp"><div class="${r.best==="new"?"best":""}"><small>New regime</small><b>${m(r.totN)}</b><i>Taxable ${m(r.txN)}</i></div><div class="${r.best==="old"?"best":""}"><small>Old regime</small><b>${m(r.totO)}</b><i>Taxable ${m(r.txO)}</i></div></div>
+  <div class="tbl">${line("Salary",m(r.salary))}${line("Business and freelance",m(r.biz))}${line("Other income",m(r.other))}${r.paid?line("Tax already paid",m(r.paid)):""}${line(pay(r.best==="new"?r.totN:r.totO)>=0?"Still to pay":"Refund expected",m(Math.abs(pay(r.best==="new"?r.totN:r.totO))),"tot")}</div>
+  <p class="hint">Likely form: <b style="color:var(--fg)">${r.form}</b>.${r.big?" Surcharge applies above ₹50 lakh and is not included.":""} ${dueInfo(r.fy)}</p>`}
+function itrSheet(fy){
+  if(fy==null)fy=ITR_FY!=null?ITR_FY:fyStart()-1;ITR_FY=fy;const c=taxCfg(fy);const r=itrCalc(fy);
+  const fys=[fyStart(),fyStart()-1,fyStart()-2];
+  const allInc=[...TAXCATS.on,...TAXCATS.off];
+  openSheet(`<div class="sheet-head">${backBtn}<h2>Tax and ITR</h2>${close$}</div>
+  <div class="field"><label for="tx_fy">Financial year</label><select id="tx_fy">${fys.map(f=>`<option value="${f}"${f===fy?" selected":""}>FY ${fyLabel(f)} (Apr ${f} to Mar ${f+1})${f===fyStart()?" · running":""}</option>`).join("")}</select></div>
+  <div id="itrOut"></div>
+  <div class="setgroup"><h3>Income counted as taxable</h3><p>Taken from your income entries in this year. Tap to include or leave out.</p>
+   <div class="chips">${allInc.map(k=>`<button class="chip" data-act="taxcat" data-v="${k}" aria-pressed="${catOn(k)}">${esc(k)}${r.all.incCat[k]?" · "+fmtC(r.all.incCat[k]):""}</button>`).join("")}</div></div>
+  <div class="setgroup"><h3>Your details</h3>
+   <div class="field"><label for="tx_age">Age (for old regime slabs)</label><select id="tx_age"><option value="u60"${c.age==="u60"?" selected":""}>Below 60</option><option value="s60"${c.age==="s60"?" selected":""}>60 to 79</option><option value="s80"${c.age==="s80"?" selected":""}>80 and above</option></select></div>
+   <div class="row2"><div class="field"><label for="tx_c80">80C investments</label><input id="tx_c80" inputmode="numeric" value="${c.c80||""}" placeholder="0"></div><div class="field"><label for="tx_d80">80D health insurance</label><input id="tx_d80" inputmode="numeric" value="${c.d80||""}" placeholder="0"></div></div>
+   <div class="row2"><div class="field"><label for="tx_oth">Other deductions</label><input id="tx_oth" inputmode="numeric" value="${c.oth||""}" placeholder="HRA, NPS, home loan"></div><div class="field"><label for="tx_bexp">Business expenses</label><input id="tx_bexp" inputmode="numeric" value="${c.bexp||""}" placeholder="0"></div></div>
+   <div class="row2"><div class="field"><label for="tx_tds">TDS already cut</label><input id="tx_tds" inputmode="numeric" value="${c.tds||""}" placeholder="0"></div><div class="field"><label for="tx_adv">Advance tax paid</label><input id="tx_adv" inputmode="numeric" value="${c.adv||""}" placeholder="0"></div></div>
+   <p class="hint">Deductions only help in the old regime. ${r.invest?`You spent ${fmtC(r.invest)} under Investments this year. Part of it may qualify for 80C.`:""}</p></div>
+  <div class="btnrow"><button class="primary" data-act="mkitr">ITR summary PDF</button><a class="ghost" style="text-align:center;text-decoration:none;display:grid;place-items:center" href="https://www.incometax.gov.in/iec/foportal/" target="_blank" rel="noopener">Income Tax portal</a></div>
+  <p class="hint">This app prepares your figures. Filing itself happens on the Income Tax portal, where you log in, check the pre-filled data and submit. Rates used: new regime slabs with ₹75,000 standard deduction and ₹60,000 rebate, old regime slabs, 4% cess. It is an estimate. Capital gains, house property and foreign income are not included, so confirm with a CA if they apply.</p>`);itrOut()}
+function buildItr(r){
+  const p=makePdf();p.page();const m=n=>fmt(n);
+  pdfHeader(p,"Income tax summary",[S.settings.name||"Taxpayer","FY "+fyLabel(r.fy)+" (AY "+fyLabel(r.fy+1)+")"]);
+  let y=112;
+  const sec=t=>{if(y>760){p.page();y=50}p.text(40,y,t,{size:10,bold:true});y+=8;p.rect(40,y,515,1,LINE);y+=2};
+  const row=(a,b,o)=>{if(y>790){p.page();y=50}o=o||{};if(o.bg)p.rect(40,y,515,18,SOFT);p.text(46,y+12,a,{size:9,bold:!!o.bold,color:o.c});p.text(549,y+12,b,{size:9,bold:!!o.bold,align:"right",color:o.c});p.line(40,y+18,555,y+18,LINE);y+=18};
+  sec("Income from your ledger (Apr "+r.fy+" to Mar "+(r.fy+1)+")");
+  r.cats.forEach(([k,v])=>row(k+(catOn(k)?"":"  (left out)"),m(v),{c:catOn(k)?INK:MUT}));
+  if(!r.cats.length)row("No income entries in this year","-");
+  y+=12;sec("Computation");
+  const h=(t)=>{p.text(300,y+12,t[0],{size:8,bold:true,color:MUT,align:"right"});p.text(549,y+12,t[1],{size:8,bold:true,color:MUT,align:"right"});y+=18};
+  h(["New regime","Old regime"]);
+  const two=(a,x,z,o)=>{if(y>790){p.page();y=50}o=o||{};if(o.bg)p.rect(40,y,515,18,SOFT);p.text(46,y+12,a,{size:9,bold:!!o.bold});p.text(300,y+12,x,{size:9,bold:!!o.bold,align:"right"});p.text(549,y+12,z,{size:9,bold:!!o.bold,align:"right"});p.line(40,y+18,555,y+18,LINE);y+=18};
+  two("Salary",m(r.salary),m(r.salary));two("Standard deduction","-"+m(r.stdN),"-"+m(r.stdO));
+  two("Business and freelance (after expenses)",m(r.bnet),m(r.bnet));two("Other income",m(r.other),m(r.other));
+  two("Gross total income",m(r.grossN),m(r.grossO),{bold:true});
+  two("80C / 80D / other deductions","not allowed","-"+m(r.grossO-r.txO>0?r.grossO-r.txO:0));
+  two("Taxable income",m(r.txN),m(r.txO),{bold:true,bg:true});
+  two("Tax on slabs after rebate",m(Math.round(r.tN)),m(Math.round(r.tO)));two("Total tax with 4% cess",m(r.totN),m(r.totO),{bold:true,bg:true});
+  y+=12;sec("Result");
+  const t=r.best==="new"?r.totN:r.totO;
+  row("Lower tax option",(r.best==="new"?"New regime":"Old regime"),{bold:true});
+  row("Tax payable",m(t),{bold:true});row("TDS and advance tax already paid",m(r.paid));
+  row(t-r.paid>=0?"Still to pay":"Refund expected",m(Math.abs(t-r.paid)),{bold:true,bg:true,c:t-r.paid>=0?RED:GRN});
+  y+=12;sec("Before you file");
+  ["Likely form: "+r.form+".","Log in at incometax.gov.in and check the pre-filled data and the Annual Information Statement (AIS).","Keep ready: PAN, Aadhaar, bank account details, Form 16, interest certificates, investment and insurance proofs.","Match your TDS with Form 26AS and your AIS before submitting.","Verify the return after submitting (Aadhaar OTP is the quickest way)."].forEach(s=>{if(y>800){p.page();y=50}p.text(46,y+12,"-  "+s,{size:8.5});y+=15});
+  y+=8;p.text(40,y+10,"Estimate only. It uses entries in this app and the standard rates. It is not tax advice and capital gains, house property and foreign income are not included.",{size:7.5,color:MUT});
+  return p.build("Account Ledger tax summary - prepare your return on incometax.gov.in")}
+function taxInput(id,val){const c=taxCfg(ITR_FY);const k=id.slice(3);const n=parseFloat(String(val).replace(/,/g,""))||0;
+  if(k==="age")c.age=val;else c[k]=Math.max(0,n);save();itrOut()}
 
 /* ---------- lock ---------- */
 let pinBuf="",bioPending=false;
@@ -866,7 +1186,7 @@ window.ledgerScanResult=function(kind,data){
 /* ---------- events ---------- */
 function go(t){tab=t;try{if(location.hash!=="#"+t)history.replaceState(null,"","#"+t)}catch(e){}render();window.scrollTo(0,0)}
 function setAnswer(q){lastAnswer=ask(q);const el=$("#answer");if(el){el.innerHTML=lastAnswer;el.hidden=!lastAnswer}}
-const blank=()=>({accounts:[],txns:[],items:[],products:{},budgets:{},settings:{currency:S.settings.currency,name:S.settings.name,pinHash:S.settings.pinHash,bio:S.settings.bio}});
+const blank=()=>({accounts:[],txns:[],items:[],products:{},budgets:{},tax:{},settings:{currency:S.settings.currency,name:S.settings.name,pinHash:S.settings.pinHash,bio:S.settings.bio}});
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const act=el.dataset.act,id=el.dataset.id;
   switch(act){
     case"close":closeSheet();break;
@@ -903,9 +1223,17 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
     case"budgets":budgetsSheet();break;
     case"savebud":{const nb={};CATS.expense.forEach((c,i)=>{const v=parseFloat($("#bud"+i).value.replace(/,/g,""));if(v>0)nb[c]=v});S.budgets=nb;save();closeSheet();render();toast("Budgets saved");break}
     case"settings":settingsSheet();break;
-    case"saveprof":S.settings.name=$("#sName").value.trim();S.settings.currency=$("#sCur").value;save();render();toast("Profile saved");break;
-    case"setpin":{const p=$("#sPin").value;if(!/^\d{4}$/.test(p)){toast("PIN must be 4 digits");break}S.settings.pinHash=hash("kosh:"+p);save();settingsSheet();toast("PIN set");break}
-    case"rmpin":delete S.settings.pinHash;S.settings.bio=false;save();settingsSheet();toast("PIN removed");break;
+    case"profile":profileSheet();break;
+    case"sec":secSheet();break;
+    case"datam":dataSheet();break;
+    case"stmt":stmtSheet();break;
+    case"itr":itrSheet();break;
+    case"taxcat":{const k=el.dataset.v;S.settings.taxInc=S.settings.taxInc||{};S.settings.taxInc[k]=!catOn(k);save();itrSheet(ITR_FY);break}
+    case"mkstmt":{const r=stmtSel();if(r[0]>r[1]){toast("Start date is after end date");break}const a=ST.acc?accById(ST.acc):null;const tag=ST.p.startsWith("m:")?ST.p.slice(2):(ST.p==="custom"?r[0]+"_to_"+r[1]:ST.p);outPdf("statement-"+tag+(a?"-"+a.name.replace(/[^A-Za-z0-9]+/g,"-"):"")+".pdf",buildStatement(r[0],r[1],ST.acc));break}
+    case"mkitr":outPdf("tax-summary-FY"+fyLabel(ITR_FY)+".pdf",buildItr(itrCalc(ITR_FY)));break;
+    case"saveprof":S.settings.name=$("#sName").value.trim();S.settings.currency=$("#sCur").value;save();render();settingsSheet();toast("Profile saved");break;
+    case"setpin":{const p=$("#sPin").value;if(!/^\d{4}$/.test(p)){toast("PIN must be 4 digits");break}S.settings.pinHash=hash("kosh:"+p);save();secSheet();toast("PIN set");break}
+    case"rmpin":delete S.settings.pinHash;S.settings.bio=false;save();secSheet();toast("PIN removed");break;
     case"bio":askBio();break;
     case"testbio":askBio();break;
     case"copybk":{const ta=$("#bk");try{navigator.clipboard.writeText(ta.value).then(()=>toast("Backup copied"),()=>{ta.select();toast("Selected. Long-press to copy")})}catch(err){ta.select();toast("Selected. Long-press to copy")}break}
@@ -917,12 +1245,18 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
   }});
 document.addEventListener("submit",e=>{if(e.target.dataset.form==="ask"){e.preventDefault();setAnswer($("#askIn").value)}});
 document.addEventListener("input",e=>{const id=e.target.id;
+  if(id&&id.startsWith("tx_")&&id!=="tx_fy"&&id!=="tx_age"){taxInput(id,e.target.value);return}
+  if(id==="stF"||id==="stT"){stmtPreview();return}
   if(id==="q"){AF.q=e.target.value;clearTimeout(renderActList.t);renderActList.t=setTimeout(renderActList,150)}
   else if(id==="smartIn"){readForm();const r=parseSmart(e.target.value);const keep=F.note;Object.assign(F,r);if(r.category)F.catManual=false;if(!r.note)F.note=keep;if(!r.date)F.date=F.status==="due"&&F.date<=today()?addDays(today(),3):(F.status==="done"&&F.date>today()?today():F.date);syncForm();
     const parts=[];if(r.type)parts.push(r.status==="due"?r.type+" (due)":r.type);if(r.amount)parts.push(fmt(r.amount));if(r.accountId)parts.push(accById(r.accountId).name+(r.toAccountId?" → "+accById(r.toAccountId).name:""));if(r.category)parts.push(r.category);if(r.date)parts.push(niceDate(r.date));
     $("#smartHint").textContent=parts.length?"✓ Understood: "+parts.join(" · "):"Type it the way you'd say it. Ledger AI fills the form for you."}
   else if(id==="fNote"&&F&&!F.catManual&&F.type!=="transfer"){const c=guessCategory(e.target.value,F.type);if(c&&c!==F.category){F.category=c;renderCats()}}});
 document.addEventListener("change",e=>{const id=e.target.id;
+  if(id==="tx_fy"){itrSheet(+e.target.value);return}
+  if(id==="tx_age"){taxInput(id,e.target.value);return}
+  if(id==="stP"){$("#stCustom").hidden=e.target.value!=="custom";stmtPreview();return}
+  if(id==="stA"){stmtPreview();return}
   if(id==="sBio"){S.settings.bio=e.target.checked;save();toast(S.settings.bio?"Fingerprint unlock on":"Fingerprint unlock off");if(S.settings.bio)askBio()}
   if(id==="afAcc"){AF.acc=e.target.value;renderActList()}
   if(id==="rsFile"&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$("#rs").value=r.result;$("#rsErr").textContent="File loaded. Tap Restore backup."};r.readAsText(e.target.files[0])}});
@@ -933,7 +1267,7 @@ window.koshBack=function(){if(!$("#lock").hidden)return false;if(!$("#sheet").hi
 
 const h0=location.hash.slice(1);if(["home","accounts","activity","insights"].includes(h0))tab=h0;
 setFmt();render();if(S.settings.pinHash)showLock();
-window.__kosh={parseReceipt,handleBarcode,parseSmart,ask,insights,totals,range,wealth,dues,get S(){return S}};
+window.__kosh={itrCalc,stmtData,buildStatement,parseReceipt,handleBarcode,parseSmart,ask,insights,totals,range,wealth,dues,get S(){return S}};
 })();
 </script>
 </body></html>

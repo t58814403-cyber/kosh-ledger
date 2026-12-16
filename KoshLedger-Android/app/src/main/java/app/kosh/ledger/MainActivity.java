@@ -287,6 +287,53 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean canSavePdf() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public void savePdf(String name, String base64) {
+            runOnUiThread(() -> {
+                try {
+                    byte[] data = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+                    java.io.File dir = new java.io.File(getCacheDir(), "scans");
+                    if (!dir.exists()) dir.mkdirs();
+                    java.io.File f = new java.io.File(dir, name);
+                    try (java.io.FileOutputStream fo = new java.io.FileOutputStream(f)) {
+                        fo.write(data);
+                    }
+                    String where = "";
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        try {
+                            ContentValues cv = new ContentValues();
+                            cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                            cv.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+                            cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                            Uri du = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                            if (du != null) {
+                                try (OutputStream os = getContentResolver().openOutputStream(du)) {
+                                    os.write(data);
+                                }
+                                where = "Saved to Downloads/" + name;
+                            }
+                        } catch (Exception ignored) { }
+                    }
+                    if (!where.isEmpty()) Toast.makeText(MainActivity.this, where, Toast.LENGTH_LONG).show();
+                    Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                            MainActivity.this, getPackageName() + ".files", f);
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType("application/pdf");
+                    share.putExtra(Intent.EXTRA_STREAM, uri);
+                    share.putExtra(Intent.EXTRA_SUBJECT, name);
+                    share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(share, "Open or share PDF"));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Could not save the PDF", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void saveBackup(String name, String text) {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT >= 29) {
