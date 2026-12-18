@@ -173,7 +173,7 @@ a{color:var(--acc)}
 
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#000;border-top:1px solid var(--line-hi);
   padding:8px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
-.tabs-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.tabs-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);align-items:center}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 0;text-decoration:none}
 .tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7}
 .tab[aria-current="page"]{color:var(--fg)}
@@ -308,6 +308,35 @@ a{color:var(--acc)}
 .tl+.tl{border-top:1px solid var(--line)}.tl b{font-variant-numeric:tabular-nums}
 .tl.tot{font-weight:800}.tl.tot b{color:var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+
+/* cards and reminders */
+.tabs-in .tab{font-size:10.5px;padding:6px 0}
+.ccard{display:flex;flex-direction:column;gap:18px;width:100%;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line-hi);background:linear-gradient(135deg,#17171b,#0b0b0d);border-top:3px solid var(--cc,var(--acc));color:var(--fg)}
+.cc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cc-top b{font-size:16px;font-weight:700}.cc-top span{font-size:12px;color:var(--muted);font-weight:600}
+.cc-num{font-size:19px;font-weight:600;letter-spacing:.1em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc-bot{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;font-weight:600}
+.cc-bot small{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-bottom:2px}
+.cwrap{display:flex;flex-direction:column;gap:8px}
+.cc-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);padding:0 4px}
+.cc-meta b{color:var(--fg)}.cc-meta b.neg{color:var(--neg)}
+.cmeter{height:5px;border-radius:3px;background:#1d1d22;overflow:hidden;margin:0 4px}
+.cmeter i{display:block;height:100%;background:var(--acc)}
+.nbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--muted)}
+.nbar b{color:var(--fg)}.nbar.ok{border-color:#1f3a2b}
+.primary.sm{width:auto;padding:9px 14px;font-size:13px;flex:none}
+.rems{display:flex;flex-direction:column}
+.rem{display:flex;align-items:stretch}
+.rem+.rem{border-top:1px solid var(--line)}
+.rem-main{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:13px 6px 13px 14px;color:var(--fg)}
+.rem-main .num{font-size:14px;flex:none}
+.rem small{color:var(--muted)}
+.rem.over small{color:var(--neg);font-weight:600}.rem.today small,.rem.soon small{color:var(--acc);font-weight:600}
+.rem-pay{flex:none;margin:10px 12px 10px 4px;padding:0 14px;border-radius:9px;border:1px solid var(--line-hi);font-weight:700;font-size:13px;color:var(--fg)}
+.rem.over .rem-pay,.rem.today .rem-pay{background:var(--acc);color:#000;border-color:var(--acc)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--acc);flex:none}
+.banner.alert{border-color:var(--neg);border-style:solid}.banner.alert b{color:var(--neg)}
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -325,6 +354,7 @@ a{color:var(--acc)}
     <a class="tab" href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</a>
     <a class="tab" href="#accounts" data-tab="accounts"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M2 10l10-6 10 6z"/></svg>Wealth</a>
     <button class="fab" data-act="add" aria-label="Add transaction"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <a class="tab" href="#bills" data-tab="bills"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Cards</a>
     <a class="tab" href="#activity" data-tab="activity"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</a>
     <a class="tab" href="#insights" data-tab="insights"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</a>
   </div>
@@ -348,7 +378,7 @@ a{color:var(--acc)}
 (function(){
 "use strict";
 const KEY="kosh.ledger.v1";
-const APP_VERSION="6.0";
+const APP_VERSION="7.0";
 const RELEASES="https://github.com/t58814403-cyber/kosh-ledger/releases/latest";
 const CATS={
   expense:["Food & Dining","Groceries","Transport","Fuel","Shopping","Bills & Utilities","Rent","Entertainment","Health","Education","Travel","EMI & Loans","Investments","Other"],
@@ -395,8 +425,8 @@ const isDue=t=>t.status==="due";
 
 let S=load();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.accounts))return norm(d)}}catch(e){}return seed()}
-function norm(d){d.txns=d.txns||[];d.items=d.items||[];d.products=d.products||{};d.budgets=d.budgets||{};d.tax=d.tax||{};d.settings=Object.assign({currency:"INR",name:""},d.settings||{});return d}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function norm(d){d.txns=d.txns||[];d.items=d.items||[];d.products=d.products||{};d.budgets=d.budgets||{};d.tax=d.tax||{};d.cards=d.cards||[];d.reminders=d.reminders||[];d.settings=Object.assign({currency:"INR",name:""},d.settings||{});return d}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncNotif()}
 
 let NF;
 function setFmt(){const c=S.settings.currency||"INR",loc=c==="INR"?"en-IN":undefined;
@@ -444,7 +474,7 @@ function seed(){
   T.push({id:uid(),date:addDays(t,-2),status:"due",type:"income",amount:3000,accountId:"a4",category:"Other Income",note:"Friend's repayment"});
   T.push({id:uid(),date:addDays(t,6),status:"due",type:"expense",amount:2150,accountId:"a1",category:"Bills & Utilities",note:"Electricity bill"});
   const I=[{id:uid(),kind:"asset",name:"Gold jewellery",category:"Gold & Jewellery",value:180000},{id:uid(),kind:"asset",name:"Car",category:"Vehicle",value:450000},{id:uid(),kind:"liability",name:"Car loan",category:"Car loan",value:210000}];
-  return{accounts:A,txns:T,items:I,budgets:{"Food & Dining":6000,"Groceries":7000,"Shopping":5000,"Fuel":5000},settings:{currency:"INR",name:"",sample:true}};
+  const dd=addDays(t,4);return{cards:[{id:"c1",bank:"HDFC Bank",name:"Regalia",holder:"",number:"",last4:"4821",expiry:"09/29",limit:150000,billDay:+addDays(t,-14).slice(8,10),dueDay:+dd.slice(8,10),network:"Visa",color:3,accountId:"a2"}],reminders:[{id:"r1",title:"HDFC Bank Regalia bill",amount:8157,date:dd,repeat:"monthly",kind:"card",cardId:"c1",day:+dd.slice(8,10)},{id:"r2",title:"Car loan EMI",amount:12500,date:addDays(t,11),repeat:"monthly",kind:"loan",cardId:"",day:+addDays(t,11).slice(8,10)},{id:"r3",title:"Broadband bill",amount:1180,date:addDays(t,-2),repeat:"monthly",kind:"bill",cardId:"",day:+addDays(t,-2).slice(8,10)}],accounts:A,txns:T,items:I,budgets:{"Food & Dining":6000,"Groceries":7000,"Shopping":5000,"Fuel":5000},settings:{currency:"INR",name:"",sample:true}};
 }
 
 /* ---------- money math ---------- */
@@ -589,8 +619,8 @@ function greet(){const h=new Date().getHours();const g=h<12?"Good morning":h<17?
 function render(){setFmt();greet();
   document.querySelectorAll(".tab").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const v=$("#view");
-  v.innerHTML=(S.settings.sample?`<div class="banner"><span><b>Sample data.</b> Explore, then start fresh with your own accounts.</span><button class="link" data-act="fresh">Start fresh</button></div>`:"")+
-    ({home:vHome,accounts:vWealth,activity:vActivity,insights:vInsights}[tab]||vHome)();
+  v.innerHTML=billsBanner()+(S.settings.sample?`<div class="banner"><span><b>Sample data.</b> Explore, then start fresh with your own accounts.</span><button class="link" data-act="fresh">Start fresh</button></div>`:"")+
+    ({home:vHome,accounts:vWealth,activity:vActivity,insights:vInsights,bills:vBills}[tab]||vHome)();
   [...v.children].forEach((c,i)=>c.style.setProperty("--i",i));
   if(tab==="activity")renderActList();
   const h=$("#heroNum");if(h)countUp(h,+h.dataset.v)}
@@ -790,6 +820,7 @@ const IC={
   save:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
   app:'<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>'};
 const chev='<svg class="chv" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 const srow=(act,ic,t,sub,extra)=>`<button class="srow" data-act="${act}"><span class="sic">${IC[ic]}</span><span class="stx"><b>${t}</b><small>${sub}</small></span>${extra?`<em>${extra}</em>`:""}${chev}</button>`;
@@ -804,6 +835,8 @@ function settingsSheet(){
    ${srow("itr","tax","Tax and ITR helper","Estimate tax, get a filing summary")}
    ${srow("budgets","bud","Budgets","Monthly limits per category")}
   </div>
+  <div class="slabel">Reminders</div>
+  <div class="sgroup">${srow("remset","bell","Payment reminders","Notification time and test")}</div>
   <div class="slabel">Security</div>
   <div class="sgroup">${srow("sec","lock","App lock","PIN and fingerprint",lockTxt)}</div>
   <div class="slabel">Your data</div>
@@ -1000,7 +1033,7 @@ function stmtSheet(){
 const TAXCATS={on:["Salary","Business","Freelance","Interest"],off:["Refund","Gift","Other Income"]};
 const fyStart=()=>{const n=new Date();return n.getMonth()>=3?n.getFullYear():n.getFullYear()-1};
 const fyLabel=f=>f+"-"+String(f+1).slice(2);
-let ITR_FY=null;
+let ITR_FY=null;var cardShow_t;
 function taxCfg(fy){S.tax=S.tax||{};if(!S.tax[fy])S.tax[fy]={age:"u60",c80:0,d80:0,oth:0,bexp:0,tds:0,adv:0};return S.tax[fy]}
 function catOn(c){const m=S.settings.taxInc||{};return c in m?!!m[c]:TAXCATS.on.includes(c)}
 function slabTax(x,sl){let tax=0,lo=0;for(const[up,r]of sl){if(x>lo)tax+=(Math.min(x,up)-lo)*r;lo=up;if(x<=up)break}return tax}
@@ -1086,6 +1119,171 @@ function buildItr(r){
   return p.build("Account Ledger tax summary - prepare your return on incometax.gov.in")}
 function taxInput(id,val){const c=taxCfg(ITR_FY);const k=id.slice(3);const n=parseFloat(String(val).replace(/,/g,""))||0;
   if(k==="age")c.age=val;else c[k]=Math.max(0,n);save();itrOut()}
+
+/* ---------- cards and payment reminders ---------- */
+const CARD_NET=["Visa","Mastercard","RuPay","Amex","Other"];
+const KINDS=[["card","Credit card"],["loan","Loan or EMI"],["bill","Bill"],["other","Other"]];
+const REM_OFFS=[-3,-1,0,1,2,3,5,7,10,14];
+function addMonths(s,n,day){const d=new Date(s+"T00:00:00");const want=day||d.getDate();const t=new Date(d.getFullYear(),d.getMonth()+n,1);const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(want,last));return iso(t)}
+function nextDay(dom){const n=new Date();let y=n.getFullYear(),m=n.getMonth();const mk=(yy,mm)=>new Date(yy,mm,Math.min(dom,new Date(yy,mm+1,0).getDate()));let c=mk(y,m);if(iso(c)<today())c=mk(y,m+1);return iso(c)}
+const ordinal=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||"th");
+const cardById=id=>(S.cards||[]).find(c=>c.id===id);
+const cardLast4=c=>c.number?c.number.slice(-4):(c.last4||"");
+const cardName=c=>(c.bank&&c.name?c.bank+" "+c.name:(c.bank||c.name||"Card"));
+function remList(){const out=[];
+  (S.reminders||[]).forEach(r=>out.push({src:"rem",id:r.id,title:r.title,amount:+r.amount||0,date:r.date,repeat:r.repeat||"none",kind:r.kind||"other",cardId:r.cardId}));
+  dues().filter(t=>t.type==="expense").forEach(t=>out.push({src:"tx",id:t.id,title:t.note||t.category||"Payment",amount:+t.amount||0,date:t.date,repeat:"none",kind:"bill"}));
+  return out.sort((a,b)=>a.date.localeCompare(b.date))}
+function dueText(date){const d=dayDiff(today(),date);
+  if(d<0)return{t:"Overdue by "+(-d)+(d===-1?" day":" days"),c:"over",d};
+  if(d===0)return{t:"Due today",c:"today",d};if(d===1)return{t:"Due tomorrow",c:"soon",d};
+  return{t:"Due in "+d+" days",c:d<=7?"soon":"later",d}}
+function notifItems(){const hr=S.settings.remindHour==null?9:+S.settings.remindHour;const out=[],now=Date.now();
+  remList().forEach(it=>{const [y,m,d]=it.date.split("-").map(Number);
+    REM_OFFS.forEach(o=>{const at=new Date(y,m-1,d+o,hr,0,0).getTime();if(at<=now)return;
+      const amt=it.amount?" · "+fmt(it.amount):"";let title,text;
+      if(o<0){title="Payment due in "+(-o)+(o===-1?" day":" days");text=it.title+amt+" is due on "+pdate(it.date)+"."}
+      else if(o===0){title="Payment due today";text=it.title+amt+". Tap to open and mark it paid."}
+      else{title="Payment overdue by "+o+(o===1?" day":" days");text=it.title+amt+" was due on "+pdate(it.date)+". Pay it and mark it paid in the app."}
+      out.push({k:(it.src==="rem"?"r":"t")+it.id+"_"+o,at,title,text})})});
+  return out.sort((a,b)=>a.at-b.at).slice(0,120)}
+var syncT;function syncNotif(){clearTimeout(syncT);syncT=setTimeout(()=>{try{if(window.KoshAndroid&&KoshAndroid.scheduleReminders)KoshAndroid.scheduleReminders(JSON.stringify(notifItems()))}catch(e){}},600)}
+function notifState(){if(!hasBridge())return"browser";try{return KoshAndroid.notifyStatus?KoshAndroid.notifyStatus():"old_app"}catch(e){return"old_app"}}
+
+/* card tile */
+const CARD_SHOW={};
+function fmtNum(d){return String(d).replace(/\D/g,"").replace(/(.{4})/g,"$1 ").trim()}
+function ccTile(c,full,tag){const l4=cardLast4(c);const shown=full&&c.number?fmtNum(c.number):"•••• •••• •••• "+(l4||"••••");
+  const T=tag||"button";return`<${T} class="ccard" ${T==="button"?`data-act="card" data-id="${c.id}"`:""} style="--cc:var(${SW[(c.color||0)%6]})">
+  <div class="cc-top"><b>${esc(c.bank||c.name||"Card")}</b><span>${esc(c.network||"")}</span></div>
+  <div class="cc-num">${esc(shown)}</div>
+  <div class="cc-bot"><span><small>Name on card</small>${esc((c.holder||S.settings.name||"—").toUpperCase())}</span><span><small>Expires</small>${esc(c.expiry||"--/--")}</span></div></${T}>`}
+function cardUsage(c){const a=c.accountId?accById(c.accountId):null;if(!a)return null;const bal=balances()[a.id]||0;const owed=bal<0?-bal:0;return{owed,avail:c.limit>0?Math.max(0,c.limit-owed):null,pct:c.limit>0?Math.min(100,owed/c.limit*100):0}}
+function cardReminder(c){return(S.reminders||[]).find(r=>r.cardId===c.id)}
+
+function vBills(){const items=remList(),t=today();
+  const over=items.filter(i=>i.date<t),soon=items.filter(i=>i.date>=t&&dayDiff(t,i.date)<=30);
+  const sumS=soon.reduce((s,i)=>s+i.amount,0),sumO=over.reduce((s,i)=>s+i.amount,0);
+  const ns=notifState();
+  let nb="";
+  if(ns==="ok")nb=`<div class="nbar ok"><span><b>Reminders are on.</b> You get a notification 3 days and 1 day before, on the due day, and every few days after it until you mark it paid.</span><button class="link" data-act="remset">Settings</button></div>`;
+  else if(ns==="ask"||ns==="blocked")nb=`<div class="nbar"><span><b>Turn on notifications</b> so your phone reminds you before and after each due date.</span><button class="primary sm" data-act="notifon">Turn on</button></div>`;
+  else if(ns==="old_app")nb=`<div class="nbar"><span><b>Notifications need the latest app.</b> Tap Get latest app in Settings and install it.</span></div>`;
+  else nb=`<div class="nbar"><span>Notifications work in the Android app. Here you can still keep track of every due date.</span></div>`;
+  const row=i=>{const d=dueText(i.date);const k=KINDS.find(x=>x[0]===i.kind);
+    const sub=[d.t,pdate(i.date).slice(0,6),i.repeat==="monthly"?"Every month":i.repeat==="yearly"?"Every year":""].filter(Boolean).join(" · ");
+    return`<div class="rem ${d.c}"><button class="rem-main" data-act="${i.src==="rem"?"editrem":"edittx"}" data-id="${i.id}"><span class="stx"><b>${esc(i.title)}</b><small>${esc(sub)}</small></span><b class="num">${i.amount?fmt(i.amount):"Add amount"}</b></button><button class="rem-pay" data-act="${i.src==="rem"?"payrem":"settle"}" data-id="${i.id}">Paid</button></div>`};
+  const cards=S.cards||[];
+  return`<section class="hero lux"><div class="eyebrow">Payments in the next 30 days</div><div class="big">${bigMoney(sumS)}</div>
+    <div class="sub" style="margin-top:8px"><span>${soon.length} due soon</span><span class="${over.length?"neg":""}">${over.length?`<b class="num neg">${over.length} overdue${sumO?" · "+fmt(sumO):""}</b>`:"Nothing overdue"}</span></div></section>
+  ${nb}
+  <section class="sec"><div class="sec-h"><h2>Payment reminders</h2><button data-act="newrem">+ Add reminder</button></div>
+   ${items.length?`<div class="list rems">${items.map(row).join("")}</div>`:`<div class="empty"><b>No reminders yet</b><p>Add your credit card bill, loan EMI or any payment. You get notified before it is due and after it, until you pay.</p></div>`}</section>
+  <section class="sec"><div class="sec-h"><h2>My cards</h2><button data-act="newcard">+ Add card</button></div>
+   ${cards.length?cards.map(c=>{const u=cardUsage(c);const r=cardReminder(c);
+     return`<div class="cwrap">${ccTile(c)}<div class="cc-meta">${c.dueDay?`<span>Due on the ${ordinal(+c.dueDay)}</span>`:""}${u?`<span>Owed <b class="neg">${fmt(u.owed)}</b></span>`:""}${u&&u.avail!=null?`<span>Available <b>${fmt(u.avail)}</b></span>`:(c.limit?`<span>Limit <b>${fmt(c.limit)}</b></span>`:"")}</div>${u&&c.limit?`<div class="cmeter"><i style="width:${u.pct.toFixed(0)}%"></i></div>`:""}</div>`}).join(""):`<div class="empty"><b>No cards saved</b><p>Save a card to keep its details, limit and due date in one place. The card number stays on this phone.</p></div>`}
+  </section>`}
+
+/* card sheets */
+let CF=null;
+function cardSheet(id){const c=cardById(id);if(!c)return;const u=cardUsage(c),r=cardReminder(c),show=!!CARD_SHOW[id];
+  openSheet(`<div class="sheet-head"><h2>Card</h2>${close$}</div>
+  ${ccTile(c,show,"div")}
+  <div class="btnrow">${c.number?`<button class="ghost" data-act="cardshow" data-id="${id}">${show?"Hide number":"Show number"}</button><button class="ghost" data-act="cardcopy" data-id="${id}">Copy number</button>`:`<span></span><span></span>`}</div>
+  <div class="card"><div class="kv">
+   <span>Card</span><b>${esc(cardName(c))}</b>
+   ${c.limit?`<span>Credit limit</span><b>${fmt(c.limit)}</b>`:""}
+   ${u?`<span>Outstanding</span><b class="neg">${fmt(u.owed)}</b>`:""}${u&&u.avail!=null?`<span>Available</span><b>${fmt(u.avail)}</b>`:""}
+   ${c.billDay?`<span>Statement date</span><b>${ordinal(+c.billDay)} of every month</b>`:""}
+   ${c.dueDay?`<span>Payment due</span><b>${ordinal(+c.dueDay)} of every month</b>`:""}
+   ${r?`<span>Next payment</span><b>${pdate(r.date)}</b>`:""}
+   ${c.accountId&&accById(c.accountId)?`<span>Linked account</span><b>${esc(accById(c.accountId).name)}</b>`:""}</div></div>
+  <div class="btnrow">${r?`<button class="primary" data-act="payrem" data-id="${r.id}">Pay bill</button>`:`<button class="primary" data-act="newrem" data-card="${id}">Add reminder</button>`}<button class="ghost" data-act="editcard" data-id="${id}">Edit</button></div>`)}
+function cardForm(c){CF=c?Object.assign({},c):{id:"",bank:"",name:"",holder:S.settings.name||"",number:"",last4:"",expiry:"",limit:"",billDay:"",dueDay:"",network:"Visa",color:(S.cards||[]).length%6,accountId:(S.accounts.find(a=>a.type==="Credit Card")||{}).id||""};
+  const isNew=!c;
+  openSheet(`<div class="sheet-head"><h2>${isNew?"Add card":"Edit card"}</h2>${close$}</div>
+  <div class="row2"><div class="field"><label for="cBank">Bank</label><input id="cBank" value="${esc(CF.bank)}" placeholder="e.g. HDFC Bank" autocomplete="off"></div><div class="field"><label for="cName">Card name</label><input id="cName" value="${esc(CF.name)}" placeholder="e.g. Regalia" autocomplete="off"></div></div>
+  <div class="field"><label for="cHolder">Name on card</label><input id="cHolder" value="${esc(CF.holder)}" autocomplete="off"></div>
+  <div class="field"><label for="cNum">Card number or last 4 digits</label><input id="cNum" inputmode="numeric" maxlength="23" value="${esc(CF.number?fmtNum(CF.number):CF.last4)}" placeholder="1234 5678 9012 3456" autocomplete="off"></div>
+  <div class="row2"><div class="field"><label for="cExp">Expiry (MM/YY)</label><input id="cExp" inputmode="numeric" maxlength="5" value="${esc(CF.expiry)}" placeholder="08/29" autocomplete="off"></div><div class="field"><label for="cLimit">Credit limit</label><input id="cLimit" inputmode="numeric" value="${CF.limit||""}" placeholder="0"></div></div>
+  <div class="row2"><div class="field"><label for="cBill">Statement day</label><input id="cBill" inputmode="numeric" maxlength="2" value="${CF.billDay||""}" placeholder="e.g. 18"></div><div class="field"><label for="cDue">Payment due day</label><input id="cDue" inputmode="numeric" maxlength="2" value="${CF.dueDay||""}" placeholder="e.g. 5"></div></div>
+  <div class="field"><label for="cAcc">Linked account (shows what you owe)</label><select id="cAcc"><option value="">None</option>${S.accounts.map(a=>`<option value="${a.id}"${a.id===CF.accountId?" selected":""}>${esc(a.name)}</option>`).join("")}</select></div>
+  <div class="field"><span class="lbl">Network</span><div class="chips" id="cNet">${CARD_NET.map(n=>`<button class="chip" data-act="cnet" data-v="${n}" aria-pressed="${CF.network===n}">${n}</button>`).join("")}</div></div>
+  <div class="field"><span class="lbl">Colour</span><div class="swatches" id="cSw">${SW.map((c2,i)=>`<button class="sw" data-act="csw" data-v="${i}" style="background:var(${c2})" aria-label="Colour ${i+1}" aria-pressed="${CF.color===i}"></button>`).join("")}</div></div>
+  ${isNew?`<label class="check"><input type="checkbox" id="cRem" checked><span>Remind me every month before the payment is due</span></label>`:""}
+  <p class="hint">The CVV and PIN are never saved. Keep them in your head.</p>
+  <p class="err" id="cErr"></p>
+  <button class="primary" data-act="savecard">Save card</button>
+  ${isNew?"":`<button class="danger" data-act="delcard" data-id="${CF.id}">Delete card</button>`}`)}
+function saveCard(){const g=id=>$(id).value.trim();
+  const raw=g("#cNum").replace(/\D/g,"");
+  if(!g("#cBank")&&!g("#cName"))return $("#cErr").textContent="Enter the bank or card name.";
+  if(raw&&!(raw.length===4||(raw.length>=12&&raw.length<=19)))return $("#cErr").textContent="Enter the full card number, or just the last 4 digits.";
+  const exp=g("#cExp");if(exp&&!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp))return $("#cErr").textContent="Expiry should look like 08/29.";
+  const day=v=>{const n=parseInt(v,10);return n>=1&&n<=31?n:""};
+  const bd=day(g("#cBill")),dd=day(g("#cDue"));
+  if(g("#cDue")&&!dd)return $("#cErr").textContent="Due day must be between 1 and 31.";
+  const rec={id:CF.id||uid(),bank:g("#cBank"),name:g("#cName"),holder:g("#cHolder"),number:raw.length>4?raw:"",last4:raw.length===4?raw:"",expiry:exp,limit:parseFloat(g("#cLimit").replace(/,/g,""))||0,billDay:bd,dueDay:dd,network:CF.network,color:CF.color,accountId:$("#cAcc").value};
+  S.cards=S.cards||[];S.reminders=S.reminders||[];
+  const i=S.cards.findIndex(x=>x.id===rec.id);const isNew=i<0;
+  if(isNew)S.cards.push(rec);else S.cards[i]=rec;
+  const r=S.reminders.find(x=>x.cardId===rec.id);
+  if(isNew&&$("#cRem")&&$("#cRem").checked&&dd){S.reminders.push({id:uid(),title:cardName(rec)+" bill",amount:0,date:nextDay(dd),repeat:"monthly",kind:"card",cardId:rec.id,day:dd})}
+  else if(r&&dd&&r.day!==dd){r.day=dd;r.date=nextDay(dd);r.title=cardName(rec)+" bill"}
+  save();closeSheet();render();toast(isNew?"Card saved":"Card updated")}
+
+/* reminder sheets */
+let RF=null;
+function remSheet(id,cardId){const r=id?(S.reminders||[]).find(x=>x.id===id):null;
+  const card=cardId?cardById(cardId):null;
+  RF=r?Object.assign({},r):{id:"",title:card?cardName(card)+" bill":"",amount:"",date:card&&card.dueDay?nextDay(+card.dueDay):addDays(today(),7),repeat:card?"monthly":"none",kind:card?"card":"bill",cardId:card?card.id:"",day:card&&card.dueDay?+card.dueDay:0};
+  const cards=S.cards||[];
+  openSheet(`<div class="sheet-head"><h2>${r?"Edit reminder":"New reminder"}</h2>${close$}</div>
+  <div class="field"><label for="rTitle">What is it for?</label><input id="rTitle" value="${esc(RF.title)}" placeholder="e.g. HDFC card bill, Car EMI" autocomplete="off"></div>
+  <div class="row2"><div class="field"><label for="rAmt">Amount</label><input id="rAmt" inputmode="decimal" value="${RF.amount||""}" placeholder="Fill in when known"></div><div class="field"><label for="rDate">Due date</label><input type="date" id="rDate" value="${RF.date}"></div></div>
+  <div class="row2"><div class="field"><label for="rKind">Type</label><select id="rKind">${KINDS.map(k=>`<option value="${k[0]}"${k[0]===RF.kind?" selected":""}>${k[1]}</option>`).join("")}</select></div>
+   <div class="field"><label for="rRep">Repeats</label><select id="rRep"><option value="none"${RF.repeat==="none"?" selected":""}>Once</option><option value="monthly"${RF.repeat==="monthly"?" selected":""}>Every month</option><option value="yearly"${RF.repeat==="yearly"?" selected":""}>Every year</option></select></div></div>
+  <div class="field" id="rCardWrap"${RF.kind==="card"&&cards.length?"":" hidden"}><label for="rCard">Which card</label><select id="rCard"><option value="">Not linked</option>${cards.map(c=>`<option value="${c.id}"${c.id===RF.cardId?" selected":""}>${esc(cardName(c))} ${cardLast4(c)?"•••• "+cardLast4(c):""}</option>`).join("")}</select></div>
+  <p class="hint">You get a notification 3 days and 1 day before, on the due date, and again after it until you mark it paid.</p>
+  <p class="err" id="rErr"></p>
+  <button class="primary" data-act="saverem">Save reminder</button>
+  ${r?`<div class="btnrow"><button class="ghost" data-act="payrem" data-id="${r.id}">Mark as paid</button><button class="danger" data-act="delrem" data-id="${r.id}">Delete</button></div>`:""}`)}
+function saveRem(){const title=$("#rTitle").value.trim();if(!title)return $("#rErr").textContent="Enter what the payment is for.";
+  const date=$("#rDate").value;if(!date)return $("#rErr").textContent="Pick the due date.";
+  const kind=$("#rKind").value;const rec={id:RF.id||uid(),title,amount:parseFloat($("#rAmt").value.replace(/,/g,""))||0,date,repeat:$("#rRep").value,kind,cardId:kind==="card"?($("#rCard")?$("#rCard").value:""):"",day:+date.slice(8,10)};
+  S.reminders=S.reminders||[];const i=S.reminders.findIndex(x=>x.id===rec.id);if(i>=0)S.reminders[i]=Object.assign(S.reminders[i],rec);else S.reminders.push(rec);
+  save();closeSheet();render();toast("Reminder saved")}
+function paySheet(id){const r=(S.reminders||[]).find(x=>x.id===id);if(!r)return;
+  const card=r.cardId?cardById(r.cardId):null;const target=card&&card.accountId;
+  const opts=S.accounts.filter(a=>a.id!==target);
+  const def=(opts.find(a=>a.type==="Bank")||opts[0]||{}).id||"";
+  openSheet(`<div class="sheet-head"><h2>Mark as paid</h2>${close$}</div>
+  <p class="hint" style="font-size:14px"><b style="color:var(--fg)">${esc(r.title)}</b> · was due ${pdate(r.date)}</p>
+  <div class="field"><label for="pAmt">Amount paid</label><input id="pAmt" inputmode="decimal" value="${r.amount||""}" placeholder="0"></div>
+  <div class="field"><label for="pAcc">Paid from</label><select id="pAcc"><option value="">Don't add to my ledger</option>${opts.map(a=>`<option value="${a.id}"${a.id===def?" selected":""}>${esc(a.name)}</option>`).join("")}</select></div>
+  <p class="hint">${target?"The payment is added as a transfer to your card account, so what you owe goes down.":"The payment is added to your ledger as an expense."} ${r.repeat!=="none"?"The next reminder is set for "+pdate(addMonths(r.date,r.repeat==="yearly"?12:1,r.day))+".":"This reminder is removed."}</p>
+  <button class="primary" data-act="dopay" data-id="${id}">Mark paid</button>`)}
+function doPay(id){const r=(S.reminders||[]).find(x=>x.id===id);if(!r)return;
+  const amt=parseFloat($("#pAmt").value.replace(/,/g,""))||0,from=$("#pAcc").value;
+  if(from&&amt>0){const card=r.cardId?cardById(r.cardId):null;const to=card&&card.accountId;
+    const base={id:uid(),date:today(),amount:Math.round(amt*100)/100,ts:Date.now(),accountId:from};
+    S.txns.push(to&&to!==from?Object.assign(base,{type:"transfer",toAccountId:to,category:"",note:r.title+" payment"}):Object.assign(base,{type:"expense",toAccountId:"",category:r.kind==="loan"?"EMI & Loans":"Bills & Utilities",note:r.title}))}
+  let msg="Marked as paid";
+  if(r.repeat==="none")S.reminders=S.reminders.filter(x=>x.id!==id);
+  else{r.date=addMonths(r.date,r.repeat==="yearly"?12:1,r.day);r.lastPaid=today();if(r.kind==="card")r.amount=0;msg+=" · next due "+pdate(r.date).slice(0,6)}
+  save();closeSheet();render();toast(msg)}
+function remSettingsSheet(){const ns=notifState();const hr=S.settings.remindHour==null?9:+S.settings.remindHour;
+  openSheet(`<div class="sheet-head"><h2>Reminders</h2>${close$}</div>
+  <p class="hint" style="font-size:14px">${ns==="ok"?"Notifications are on.":ns==="browser"?"Notifications work in the Android app.":ns==="old_app"?"Install the latest app to get notifications.":"Notifications are off for this app."}</p>
+  <div class="field"><label for="remHr">Send reminders at</label><select id="remHr">${[7,8,9,10,12,15,18,20,21].map(h=>`<option value="${h}"${h===hr?" selected":""}>${h<12?h+":00 AM":h===12?"12:00 PM":(h-12)+":00 PM"}</option>`).join("")}</select></div>
+  <div class="setgroup"><h3>How reminders work</h3><p>3 days before, 1 day before and on the due day. After the due date you are reminded again after 1, 2, 3, 5, 7, 10 and 14 days. Mark a payment as paid and the reminders stop.</p><p>If your phone has battery saver turned on for this app, a reminder can arrive a little late.</p></div>
+  ${ns==="ok"?`<button class="ghost" data-act="testnotif">Send a test notification</button>`:(ns==="ask"||ns==="blocked"?`<button class="primary" data-act="notifon">Turn on notifications</button>`:"")}`)}
+function billsBanner(){if(tab!=="home")return"";const items=remList(),t=today();
+  const over=items.filter(i=>i.date<t).length,soon=items.filter(i=>i.date>=t&&dayDiff(t,i.date)<=3).length;
+  if(!over&&!soon)return"";
+  return`<div class="banner ${over?"alert":""}"><span><b>${over?over+" payment"+(over>1?"s":"")+" overdue":soon+" payment"+(soon>1?"s":"")+" due in 3 days"}.</b></span><button class="link" data-act="go" data-tab="bills">View</button></div>`}
+window.ledgerNotifyResult=function(){const s=notifState();if(s==="ok"){toast("Notifications are on");syncNotif()}else{toast("Allow notifications in the screen that opens");try{KoshAndroid.openNotifySettings()}catch(e){}}if(tab==="bills")render()};
+window.ledgerCheckTab=function(){try{const t=KoshAndroid.takeLaunchTab&&KoshAndroid.takeLaunchTab();if(t==="bills"){closeSheet();go("bills")}}catch(e){}};
 
 /* ---------- lock ---------- */
 let pinBuf="",bioPending=false;
@@ -1186,7 +1384,7 @@ window.ledgerScanResult=function(kind,data){
 /* ---------- events ---------- */
 function go(t){tab=t;try{if(location.hash!=="#"+t)history.replaceState(null,"","#"+t)}catch(e){}render();window.scrollTo(0,0)}
 function setAnswer(q){lastAnswer=ask(q);const el=$("#answer");if(el){el.innerHTML=lastAnswer;el.hidden=!lastAnswer}}
-const blank=()=>({accounts:[],txns:[],items:[],products:{},budgets:{},tax:{},settings:{currency:S.settings.currency,name:S.settings.name,pinHash:S.settings.pinHash,bio:S.settings.bio}});
+const blank=()=>({accounts:[],txns:[],items:[],products:{},budgets:{},tax:{},cards:[],reminders:[],settings:{currency:S.settings.currency,name:S.settings.name,pinHash:S.settings.pinHash,bio:S.settings.bio}});
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const act=el.dataset.act,id=el.dataset.id;
   switch(act){
     case"close":closeSheet();break;
@@ -1224,6 +1422,24 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
     case"savebud":{const nb={};CATS.expense.forEach((c,i)=>{const v=parseFloat($("#bud"+i).value.replace(/,/g,""));if(v>0)nb[c]=v});S.budgets=nb;save();closeSheet();render();toast("Budgets saved");break}
     case"settings":settingsSheet();break;
     case"profile":profileSheet();break;
+    case"card":cardSheet(id);break;
+    case"newcard":cardForm(null);break;
+    case"editcard":cardForm(cardById(id));break;
+    case"savecard":saveCard();break;
+    case"delcard":{const c=cardById(id);confirmSheet("Delete this card?","The card details and its payment reminder are removed. Your ledger entries stay.","Delete card",()=>{S.cards=S.cards.filter(x=>x.id!==id);S.reminders=(S.reminders||[]).filter(x=>x.cardId!==id);save()});break}
+    case"cardshow":CARD_SHOW[id]=!CARD_SHOW[id];cardSheet(id);if(CARD_SHOW[id]){clearTimeout(cardShow_t);cardShow_t=setTimeout(()=>{CARD_SHOW[id]=false;if(!$("#sheet").hidden&&$(".ccard"))cardSheet(id)},10000)}break;
+    case"cardcopy":{const c=cardById(id);try{navigator.clipboard.writeText(c.number).then(()=>toast("Card number copied"),()=>toast("Show the number and copy it by hand"))}catch(err){toast("Show the number and copy it by hand")}break}
+    case"cnet":CF.network=el.dataset.v;document.querySelectorAll("#cNet .chip").forEach(b=>b.setAttribute("aria-pressed",b===el));break;
+    case"csw":CF.color=+el.dataset.v;document.querySelectorAll("#cSw .sw").forEach(b=>b.setAttribute("aria-pressed",b===el));break;
+    case"newrem":remSheet(null,el.dataset.card);break;
+    case"editrem":remSheet(id);break;
+    case"saverem":saveRem();break;
+    case"delrem":confirmSheet("Delete this reminder?","You will not get any more notifications for it.","Delete",()=>{S.reminders=S.reminders.filter(x=>x.id!==id);save()});break;
+    case"payrem":paySheet(id);break;
+    case"dopay":doPay(id);break;
+    case"remset":remSettingsSheet();break;
+    case"notifon":try{KoshAndroid.askNotify()}catch(err){toast("Install the latest app to get notifications")}break;
+    case"testnotif":try{KoshAndroid.testNotify("Payment due today","HDFC Bank Regalia bill · test notification")}catch(err){toast("Install the latest app first")}break;
     case"sec":secSheet();break;
     case"datam":dataSheet();break;
     case"stmt":stmtSheet();break;
@@ -1247,6 +1463,8 @@ document.addEventListener("submit",e=>{if(e.target.dataset.form==="ask"){e.preve
 document.addEventListener("input",e=>{const id=e.target.id;
   if(id&&id.startsWith("tx_")&&id!=="tx_fy"&&id!=="tx_age"){taxInput(id,e.target.value);return}
   if(id==="stF"||id==="stT"){stmtPreview();return}
+  if(id==="cNum"){const d=e.target.value.replace(/\D/g,"").slice(0,19);e.target.value=d.length>4?fmtNum(d):d;return}
+  if(id==="cExp"){let d=e.target.value.replace(/\D/g,"").slice(0,4);if(d.length>2)d=d.slice(0,2)+"/"+d.slice(2);e.target.value=d;return}
   if(id==="q"){AF.q=e.target.value;clearTimeout(renderActList.t);renderActList.t=setTimeout(renderActList,150)}
   else if(id==="smartIn"){readForm();const r=parseSmart(e.target.value);const keep=F.note;Object.assign(F,r);if(r.category)F.catManual=false;if(!r.note)F.note=keep;if(!r.date)F.date=F.status==="due"&&F.date<=today()?addDays(today(),3):(F.status==="done"&&F.date>today()?today():F.date);syncForm();
     const parts=[];if(r.type)parts.push(r.status==="due"?r.type+" (due)":r.type);if(r.amount)parts.push(fmt(r.amount));if(r.accountId)parts.push(accById(r.accountId).name+(r.toAccountId?" → "+accById(r.toAccountId).name:""));if(r.category)parts.push(r.category);if(r.date)parts.push(niceDate(r.date));
@@ -1257,17 +1475,20 @@ document.addEventListener("change",e=>{const id=e.target.id;
   if(id==="tx_age"){taxInput(id,e.target.value);return}
   if(id==="stP"){$("#stCustom").hidden=e.target.value!=="custom";stmtPreview();return}
   if(id==="stA"){stmtPreview();return}
+  if(id==="remHr"){S.settings.remindHour=+e.target.value;save();toast("Reminder time saved");return}
+  if(id==="rKind"){const w=$("#rCardWrap");if(w)w.hidden=!(e.target.value==="card"&&(S.cards||[]).length);return}
   if(id==="sBio"){S.settings.bio=e.target.checked;save();toast(S.settings.bio?"Fingerprint unlock on":"Fingerprint unlock off");if(S.settings.bio)askBio()}
   if(id==="afAcc"){AF.acc=e.target.value;renderActList()}
   if(id==="rsFile"&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$("#rs").value=r.result;$("#rsErr").textContent="File loaded. Tap Restore backup."};r.readAsText(e.target.files[0])}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["home","accounts","activity","insights"].includes(h)&&h!==tab){tab=h;render()}});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["home","accounts","activity","insights","bills"].includes(h)&&h!==tab){tab=h;render()}});
 window.ledgerUpdateReady=function(){const t=$("#toast");t.innerHTML="New version ready · <u>Tap to update</u>";t.hidden=false;clearTimeout(toast.t);t.style.cursor="pointer";t.onclick=()=>{try{KoshAndroid.reload()}catch(e){location.reload()}}};
 window.koshBack=function(){if(!$("#lock").hidden)return false;if(!$("#sheet").hidden){closeSheet();return true}if(tab!=="home"){go("home");return true}return false};
 
-const h0=location.hash.slice(1);if(["home","accounts","activity","insights"].includes(h0))tab=h0;
-setFmt();render();if(S.settings.pinHash)showLock();
-window.__kosh={itrCalc,stmtData,buildStatement,parseReceipt,handleBarcode,parseSmart,ask,insights,totals,range,wealth,dues,get S(){return S}};
+const h0=location.hash.slice(1);if(["home","accounts","activity","insights","bills"].includes(h0))tab=h0;
+setFmt();render();if(S.settings.pinHash)showLock();syncNotif();window.ledgerCheckTab();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){syncNotif();window.ledgerCheckTab();if(tab==="bills"||tab==="home"){const y=scrollY;render();scrollTo(0,y)}}});
+window.__kosh={remList,notifItems,dueText,addMonths,nextDay,itrCalc,stmtData,buildStatement,parseReceipt,handleBarcode,parseSmart,ask,insights,totals,range,wealth,dues,get S(){return S}};
 })();
 </script>
 </body></html>

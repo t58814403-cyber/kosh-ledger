@@ -85,6 +85,8 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        String lt = getIntent() != null ? getIntent().getStringExtra("tab") : null;
+        if (lt != null) launchTab = lt;
         showLatest();
         checkForUpdate();
     }
@@ -143,6 +145,33 @@ public class MainActivity extends Activity {
             fileCallback.onReceiveValue(r);
             fileCallback = null;
         }
+    }
+
+    private String launchTab = "";
+
+    private void openNotifySettingsNow() {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+            startActivity(i);
+        } catch (Exception ignored) { }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String t = intent.getStringExtra("tab");
+        if (t != null) {
+            launchTab = t;
+            if (web != null) web.evaluateJavascript("window.ledgerCheckTab && window.ledgerCheckTab()", null);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req == 45 && web != null) web.evaluateJavascript("window.ledgerNotifyResult && window.ledgerNotifyResult()", null);
     }
 
     @Override
@@ -284,6 +313,55 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void reload() {
             runOnUiThread(MainActivity.this::showLatest);
+        }
+
+        @JavascriptInterface
+        public String notifyStatus() {
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                return "ask";
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            return nm.areNotificationsEnabled() ? "ok" : "blocked";
+        }
+
+        @JavascriptInterface
+        public void askNotify() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 45);
+                    return;
+                }
+                openNotifySettingsNow();
+            });
+        }
+
+        @JavascriptInterface
+        public void openNotifySettings() {
+            runOnUiThread(() -> openNotifySettingsNow());
+        }
+
+        @JavascriptInterface
+        public void scheduleReminders(String json) {
+            Reminders.ensureChannel(MainActivity.this);
+            Reminders.schedule(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
+        public void testNotify(String title, String text) {
+            Reminders.ensureChannel(MainActivity.this);
+            Intent i = new Intent(MainActivity.this, ReminderReceiver.class);
+            i.putExtra("title", title);
+            i.putExtra("text", text);
+            i.putExtra("code", 7777);
+            sendBroadcast(i);
+        }
+
+        @JavascriptInterface
+        public String takeLaunchTab() {
+            String t = launchTab;
+            launchTab = "";
+            return t;
         }
 
         @JavascriptInterface
