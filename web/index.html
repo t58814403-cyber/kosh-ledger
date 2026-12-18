@@ -378,7 +378,7 @@ a{color:var(--acc)}
 (function(){
 "use strict";
 const KEY="kosh.ledger.v1";
-const APP_VERSION="7.0";
+const APP_VERSION="7.1";
 const RELEASES="https://github.com/t58814403-cyber/kosh-ledger/releases/latest";
 const CATS={
   expense:["Food & Dining","Groceries","Transport","Fuel","Shopping","Bills & Utilities","Rent","Entertainment","Health","Education","Travel","EMI & Loans","Investments","Other"],
@@ -666,7 +666,6 @@ function vHome(){const b=balances();const cb=combined();const w=wealth();
     <div class="tiles"><div class="tile"><small>Income</small><b class="num pos">${fmtC(m.inc)}</b></div><div class="tile"><small>Expenses</small><b class="num">${fmtC(m.exp)}</b></div><div class="tile"><small>${m.net>=0?"Profit":"Loss"}</small><b class="num ${m.net>=0?"pos":"neg"}">${fmtC(m.net)}</b></div></div></section>
   <section class="sec"><div class="sec-h"><h2>Accounts</h2><button data-act="newacc">+ Add account</button></div>
     <div class="cards" aria-label="Accounts, swipe to see more">${S.accounts.map((a,i)=>bankCard(a,b,i)).join("")}<button class="bcard addc" data-act="newacc"><span style="font-size:22px;line-height:1">+</span> Add account</button></div></section>
-  ${aiCard(false)}
   <section class="sec"><div class="sec-h"><h2>Recent</h2><button data-act="go" data-tab="activity">See all</button></div>
     <div class="list">${rec.length?rec.map(txRow).join(""):`<div class="empty"><b>No transactions yet</b>Tap + to record income, an expense or a transfer.</div>`}</div></section>`}
 
@@ -716,8 +715,7 @@ function vInsights(){const[f,t,label]=range(IP);const r=totals(f,t);const cats=O
   <section class="card"><div class="sec-h"><h2>Last 6 months</h2></div>${barChart()}<div class="legend"><span><i style="background:#f5f5f2"></i>Income</span><span><i style="background:var(--acc)"></i>Expenses</span></div></section>
   <section class="card"><div class="sec-h"><h2>Where it went</h2></div>${cats.length?donut(cats,r.exp):""}${cats.length?cats.map(([c,v])=>`<div class="catrow"><b>${esc(c)}</b><span class="num">${fmt(v)} · ${Math.round(v/r.exp*100)}%</span><div class="bar"><i style="width:${(v/cats[0][1]*100).toFixed(1)}%"></i></div></div>`).join(""):`<p class="hint">No expenses ${esc(label)}.</p>`}
    ${incs.length?`<div class="eyebrow" style="margin-top:6px">Income sources</div>`+incs.map(([c,v])=>`<div class="kv"><span>${esc(c)}</span><b class="num pos">${fmt(v)}</b></div>`).join(""):""}</section>
-  <section class="card"><div class="sec-h"><h2>Monthly budgets</h2><button data-act="budgets">Edit</button></div>${bud.length?bud.map(([c,lim])=>{const s=mc.byCat[c]||0;return`<div class="catrow"><b>${esc(c)}</b><span class="num">${fmt(s)} of ${fmt(lim)}</span><div class="bar"><i class="${s>lim?"over":""}" style="width:${Math.min(100,s/lim*100).toFixed(1)}%"></i></div></div>`}).join(""):`<p class="hint">Set limits for categories and Ledger AI will warn you before you cross them.</p>`}</section>
-  ${aiCard(true)}`}
+  <section class="card"><div class="sec-h"><h2>Monthly budgets</h2><button data-act="budgets">Edit</button></div>${bud.length?bud.map(([c,lim])=>{const s=mc.byCat[c]||0;return`<div class="catrow"><b>${esc(c)}</b><span class="num">${fmt(s)} of ${fmt(lim)}</span><div class="bar"><i class="${s>lim?"over":""}" style="width:${Math.min(100,s/lim*100).toFixed(1)}%"></i></div></div>`}).join(""):`<p class="hint">Set limits for categories and Ledger AI will warn you before you cross them.</p>`}</section>`}
 
 /* ---------- sheets ---------- */
 let F=null,pendingConfirm=null,AFm=null,IFm=null;
@@ -730,7 +728,7 @@ const close$=`<button class="iconbtn" data-act="close" aria-label="Close"><svg v
 function txSheet(tx,preset){if(!S.accounts.length){openSheet(`<div class="sheet-head"><h2>Add an account first</h2>${close$}</div><p class="hint">Transactions belong to an account, such as your bank, cash or a card.</p><button class="primary" data-act="newacc">Add account</button>`);return}
   F=tx?Object.assign({catManual:true,status:"done"},tx):Object.assign({type:"expense",status:"done",amount:"",accountId:S.accounts[0].id,toAccountId:(S.accounts[1]||{}).id||"",category:"",date:today(),note:"",catManual:false},preset||{});
   openSheet(`<div class="sheet-head"><h2>${tx?(isDue(tx)?"Due payment":"Edit transaction"):"New transaction"}</h2>${close$}</div>
-  ${tx?"":`<div class="smart lux"><label for="smartIn">✦ Smart entry</label><input id="smartIn" placeholder="Will receive 25000 from client on 10 Dec" autocomplete="off"><p class="hint" id="smartHint">Type it the way you'd say it. Ledger AI fills the form for you.</p></div><button class="ghost" type="button" data-act="scan">Scan a bill, receipt or barcode</button>`}
+  ${tx?"":`<button class="ghost" type="button" data-act="scan">Scan a bill, receipt or barcode</button>`}
   <div class="seg" id="seg">${["expense","income","transfer"].map(k=>`<button data-act="settype" data-v="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div>
   <div class="seg soft" id="stSeg"><button data-act="setstatus" data-v="done" id="stDone"></button><button data-act="setstatus" data-v="due" id="stDue"></button></div>
   <label class="amt"><span>${esc(setFmt.sym)}</span><input id="fAmt" inputmode="decimal" placeholder="0" aria-label="Amount"></label>
