@@ -337,6 +337,24 @@ a{color:var(--acc)}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .check input{width:20px;height:20px;margin-top:1px;accent-color:var(--acc);flex:none}
 .banner.alert{border-color:var(--neg);border-style:solid}.banner.alert b{color:var(--neg)}
+
+/* business */
+.irow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:13px 14px;color:var(--fg)}
+.irow+.irow{border-top:1px solid var(--line)}.irow.static{cursor:default}
+.irt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;text-align:right}
+.ist{font-style:normal;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#1d1d22;color:var(--muted);white-space:nowrap}
+.ist.paid{background:#10281b;color:#4ade80}.ist.over{background:#31120f;color:#ff6b5e}.ist.part{background:#2f2208;color:#fbbf24}.ist.unpaid{background:#1d1d22;color:var(--fg)}
+.invtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qrbox{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.qrsvg{border-radius:8px;flex:none;max-width:45%;height:auto}
+.lnbox{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.lnfoot{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);min-height:20px}
+.lnamt{padding:12px 0;font-weight:700}
+.abtn{display:grid;place-items:center;text-align:center;text-decoration:none;color:var(--fg)}
+.field textarea.short{min-height:64px;font-family:var(--f-body);font-size:14px}
+.tl.sub{font-weight:700}
+.tl small{color:var(--muted)}
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -377,7 +395,7 @@ a{color:var(--acc)}
 (function(){
 "use strict";
 const KEY="kosh.ledger.v1";
-const APP_VERSION="7.3";
+const APP_VERSION="8.0";
 const RELEASES="https://github.com/t58814403-cyber/kosh-ledger/releases/latest";
 const CATS={
   expense:["Food & Dining","Groceries","Transport","Fuel","Shopping","Bills & Utilities","Rent","Entertainment","Health","Education","Travel","EMI & Loans","Investments","Other"],
@@ -424,7 +442,7 @@ const isDue=t=>t.status==="due";
 
 let S=load();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.accounts))return norm(d)}}catch(e){}return seed()}
-function norm(d){d.txns=d.txns||[];d.items=d.items||[];d.products=d.products||{};d.budgets=d.budgets||{};d.tax=d.tax||{};d.cards=d.cards||[];d.reminders=d.reminders||[];d.settings=Object.assign({currency:"INR",name:""},d.settings||{});return d}
+function norm(d){d.txns=d.txns||[];d.items=d.items||[];d.products=d.products||{};d.budgets=d.budgets||{};d.tax=d.tax||{};d.cards=d.cards||[];d.reminders=d.reminders||[];d.invoices=d.invoices||[];d.stock=d.stock||[];d.bizExp=d.bizExp||[];d.biz=d.biz||{};d.settings=Object.assign({currency:"INR",name:""},d.settings||{});return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncNotif()}
 
 let NF;
@@ -473,7 +491,12 @@ function seed(){
   T.push({id:uid(),date:addDays(t,-2),status:"due",type:"income",amount:3000,accountId:"a4",category:"Other Income",note:"Friend's repayment"});
   T.push({id:uid(),date:addDays(t,6),status:"due",type:"expense",amount:2150,accountId:"a1",category:"Bills & Utilities",note:"Electricity bill"});
   const I=[{id:uid(),kind:"asset",name:"Gold jewellery",category:"Gold & Jewellery",value:180000},{id:uid(),kind:"asset",name:"Car",category:"Vehicle",value:450000},{id:uid(),kind:"liability",name:"Car loan",category:"Car loan",value:210000}];
-  const dd=addDays(t,4);return{cards:[{id:"c1",bank:"HDFC Bank",name:"Regalia",holder:"",number:"",last4:"4821",expiry:"09/29",limit:150000,billDay:+addDays(t,-14).slice(8,10),dueDay:+dd.slice(8,10),network:"Visa",color:3,accountId:"a2"}],reminders:[{id:"r1",title:"HDFC Bank Regalia bill",amount:8157,date:dd,repeat:"monthly",kind:"card",cardId:"c1",day:+dd.slice(8,10)},{id:"r2",title:"Car loan EMI",amount:12500,date:addDays(t,11),repeat:"monthly",kind:"loan",cardId:"",day:+addDays(t,11).slice(8,10)},{id:"r3",title:"Broadband bill",amount:1180,date:addDays(t,-2),repeat:"monthly",kind:"bill",cardId:"",day:+addDays(t,-2).slice(8,10)}],accounts:A,txns:T,items:I,budgets:{"Food & Dining":6000,"Groceries":7000,"Shopping":5000,"Fuel":5000},settings:{currency:"INR",name:"",sample:true}};
+  const sk=[{id:"s1",name:"LED bulb 9W",sku:"LB9",unit:"pcs",price:95,cost:62,qty:120,low:50,gst:12},{id:"s2",name:"Wall switch 6A",sku:"WS6",unit:"pcs",price:85,cost:52,qty:18,low:25,gst:18},{id:"s3",name:"Extension board 4 socket",sku:"EB4",unit:"pcs",price:420,cost:310,qty:24,low:10,gst:18}];
+  const L=(id,q)=>{const x=sk.find(z=>z.id===id);return{item:id,name:x.name,qty:q,rate:x.price,gst:x.gst,cost:x.cost,unit:x.unit}};
+  const inv=[{id:"v1",no:"INV-0001",date:addDays(t,-12),due:addDays(t,3),cust:{name:"Verma Electronics",phone:"9876543210",addr:"Shop 14, Lamington Road, Mumbai 400007",gstin:""},lines:[L("s1",40),L("s3",10)],disc:100,notes:"",gst:true,paid:0,pays:[],created:1},
+   {id:"v2",no:"INV-0002",date:addDays(t,-20),due:addDays(t,-5),cust:{name:"Anita Gupta",phone:"9811122233",addr:"",gstin:""},lines:[L("s2",6),L("s1",10)],disc:0,notes:"",gst:true,paid:500,pays:[{id:"p1",date:addDays(t,-18),amt:500,acc:"",tx:""}],created:2},
+   {id:"v3",no:"INV-0003",date:addDays(t,-35),due:addDays(t,-20),cust:{name:"Mehta Traders",phone:"",addr:"",gstin:""},lines:[L("s3",8)],disc:0,notes:"",gst:true,paid:3965.28,pays:[{id:"p2",date:addDays(t,-30),amt:3965.28,acc:"",tx:""}],created:3}];
+  const dd=addDays(t,4);return{biz:{name:"Sharma Traders",phone:"9822012345",email:"",addr:"12 Market Road, Pune 411001",gstin:"",upi:"sharma.traders@okhdfcbank",upiName:"Sharma Traders",prefix:"INV",next:4,accountId:"",terms:"Payment is due by the date shown above. Thank you for your business.",gstOn:true},stock:sk,invoices:inv,bizExp:[{id:"e1",name:"Shop rent",amount:9000,date:addDays(t,-8),acc:"",tx:""},{id:"e2",name:"Transport",amount:1200,date:addDays(t,-3),acc:"",tx:""}],cards:[{id:"c1",bank:"HDFC Bank",name:"Regalia",holder:"",number:"",last4:"4821",expiry:"09/29",limit:150000,billDay:+addDays(t,-14).slice(8,10),dueDay:+dd.slice(8,10),network:"Visa",color:3,accountId:"a2"}],reminders:[{id:"r1",title:"HDFC Bank Regalia bill",amount:8157,date:dd,repeat:"monthly",kind:"card",cardId:"c1",day:+dd.slice(8,10)},{id:"r2",title:"Car loan EMI",amount:12500,date:addDays(t,11),repeat:"monthly",kind:"loan",cardId:"",day:+addDays(t,11).slice(8,10)},{id:"r3",title:"Broadband bill",amount:1180,date:addDays(t,-2),repeat:"monthly",kind:"bill",cardId:"",day:+addDays(t,-2).slice(8,10)}],accounts:A,txns:T,items:I,budgets:{"Food & Dining":6000,"Groceries":7000,"Shopping":5000,"Fuel":5000},settings:{currency:"INR",name:"",sample:true}};
 }
 
 /* ---------- money math ---------- */
@@ -619,7 +642,7 @@ function render(){setFmt();greet();
   document.querySelectorAll(".tab").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const v=$("#view");
   v.innerHTML=billsBanner()+(S.settings.sample?`<div class="banner"><span><b>Sample data.</b> Explore, then start fresh with your own accounts.</span><button class="link" data-act="fresh">Start fresh</button></div>`:"")+
-    ({home:vHome,accounts:vWealth,activity:vActivity,insights:vInsights,bills:vBills}[tab]||vHome)();
+    ({home:vHome,accounts:vWealth,activity:vActivity,insights:vInsights,bills:vBills,biz:vBiz}[tab]||vHome)();
   [...v.children].forEach((c,i)=>c.style.setProperty("--i",i));
   if(tab==="activity")renderActList();
   const h=$("#heroNum");if(h)countUp(h,+h.dataset.v)}
@@ -818,6 +841,8 @@ const IC={
   user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
   card:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>',
+  biz:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>',
+  shop:'<svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M10 20v-5h4v5"/></svg>',
   bell:'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
   app:'<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>'};
 const chev='<svg class="chv" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
@@ -833,6 +858,8 @@ function settingsSheet(){
    ${srow("itr","tax","Tax and ITR helper","Estimate tax, get a filing summary")}
    ${srow("budgets","bud","Budgets","Monthly limits per category")}
   </div>
+  <div class="slabel">Business</div>
+  <div class="sgroup">${srow("gobiz","biz","Invoices, stock and profit","For shop and business owners")}${srow("bizset","shop","Business details","Name, GST number, UPI ID")}</div>
   <div class="slabel">Reminders</div>
   <div class="sgroup">${srow("gobills","card","Cards and payments","Saved cards and due dates")}${srow("remset","bell","Payment reminders","Notification time and test")}</div>
   <div class="slabel">Security</div>
@@ -911,7 +938,7 @@ function outPdf(name,str){
     const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast("PDF ready")
   }catch(e){toast("Could not create the PDF")}}
 const pdate=s=>s?s.slice(8,10)+" "+MON[+s.slice(5,7)-1]+" "+s.slice(0,4):"";
-const pnum=n=>fmt(Math.abs(n));
+const pnum=n=>{const s=fmt(Math.abs(n));return /\.\d$/.test(s)?s+"0":s};
 const INK=[.07,.07,.08],MUT=[.42,.42,.45],ORG=[1,.35,.12],LINE=[.85,.85,.87],SOFT=[.96,.96,.97],GRN=[.05,.5,.25],RED=[.75,.15,.1];
 
 /* ---------- statement of account ---------- */
@@ -1283,6 +1310,375 @@ function billsBanner(){if(tab!=="home")return"";const items=remList(),t=today();
 window.ledgerNotifyResult=function(){const s=notifState();if(s==="ok"){toast("Notifications are on");syncNotif()}else{toast("Allow notifications in the screen that opens");try{KoshAndroid.openNotifySettings()}catch(e){}}if(tab==="bills")render()};
 window.ledgerCheckTab=function(){try{const t=KoshAndroid.takeLaunchTab&&KoshAndroid.takeLaunchTab();if(t==="bills"){closeSheet();go("bills")}}catch(e){}};
 
+/* ---------- QR code encoder (byte mode, level M, versions 1-10) ---------- */
+const QR=(function(){
+  const ECC=[10,16,26,18,24,16,18,22,22,26],NB=[1,1,1,2,2,4,4,4,5,5];
+  const gexp=new Array(512),glog=new Array(256);
+  (function(){let x=1;for(let i=0;i<255;i++){gexp[i]=x;glog[x]=i;x<<=1;if(x&256)x^=0x11d}for(let i=255;i<512;i++)gexp[i]=gexp[i-255]})();
+  const gmul=(a,b)=>a&&b?gexp[glog[a]+glog[b]]:0;
+  function rsDiv(deg){let r=[1];for(let i=0;i<deg;i++){const n=new Array(r.length+1).fill(0);for(let j=0;j<r.length;j++){n[j]^=r[j];n[j+1]^=gmul(r[j],gexp[i])}r=n}return r.slice(1)}
+  function rsRem(data,gen){const res=new Array(gen.length).fill(0);for(const b of data){const f=b^res.shift();res.push(0);for(let i=0;i<gen.length;i++)res[i]^=gmul(gen[i],f)}return res}
+  const rawMods=v=>{let r=(16*v+128)*v+64;if(v>=2){const a=Math.floor(v/7)+2;r-=(25*a-10)*a-55;if(v>=7)r-=36}return r};
+  const dataCW=v=>Math.floor(rawMods(v)/8)-ECC[v-1]*NB[v-1];
+  function alignPos(v){if(v===1)return[];const n=Math.floor(v/7)+2,step=v===32?26:Math.ceil((v*4+4)/(n*2-2))*2,r=[6];for(let p=v*4+10;r.length<n;p-=step)r.splice(1,0,p);return r}
+  function encode(text){
+    const bytes=[...unescape(encodeURIComponent(text))].map(c=>c.charCodeAt(0));
+    let ver=1;for(;ver<=10;ver++){const cc=ver<10?8:16;if(4+cc+bytes.length*8<=dataCW(ver)*8)break}
+    if(ver>10)return null;
+    const bits=[];const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1)};
+    put(4,4);put(bytes.length,ver<10?8:16);bytes.forEach(b=>put(b,8));
+    const cap=dataCW(ver)*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+    for(let p=0xEC;bits.length<cap;p^=0xEC^0x11)put(p,8);
+    const cw=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];cw.push(b)}
+    const nb=NB[ver-1],ec=ECC[ver-1],raw=Math.floor(rawMods(ver)/8),short=nb-raw%nb,sl=Math.floor(raw/nb);
+    const gen=rsDiv(ec),blocks=[];let k=0;
+    for(let i=0;i<nb;i++){const len=sl-ec+(i<short?0:1);const d=cw.slice(k,k+len);k+=len;const e=rsRem(d,gen);if(i<short)d.push(0);blocks.push({d,e,len})}
+    const all=[];for(let i=0;i<sl-ec+1;i++)blocks.forEach((b,j)=>{if(i!==sl-ec||j>=short)all.push(b.d[i])});
+    for(let i=0;i<ec;i++)blocks.forEach(b=>all.push(b.e[i]));
+    const size=ver*4+17,M=[],F=[];for(let i=0;i<size;i++){M.push(new Array(size).fill(false));F.push(new Array(size).fill(false))}
+    const set=(x,y,d)=>{if(x>=0&&x<size&&y>=0&&y<size){M[y][x]=d;F[y][x]=true}};
+    for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    for(const [cx,cy] of [[3,3],[size-4,3],[3,size-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));set(cx+dx,cy+dy,d!==2&&d!==4)}
+    const ap=alignPos(ver);ap.forEach((ay,i)=>ap.forEach((ax,j)=>{if((i===0&&j===0)||(i===0&&j===ap.length-1)||(i===ap.length-1&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}));
+    function fmt(mask){const data=0<<3|mask;let r=data;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(data<<10|r)^0x5412;const g=i=>((b>>>i)&1)!==0;
+      for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+      for(let i=0;i<8;i++)set(size-1-i,8,g(i));for(let i=8;i<15;i++)set(8,size-15+i,g(i));set(8,size-8,true)}
+    fmt(0);
+    if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=ver<<12|r;for(let i=0;i<18;i++){const bit=((b>>>i)&1)!==0,a=size-11+i%3,c=Math.floor(i/3);set(a,c,bit);set(c,a,bit)}}
+    let i=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;if(!F[y][x]&&i<all.length*8){M[y][x]=((all[i>>>3]>>>(7-(i&7)))&1)!==0;i++}}}
+    const mk=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const apply=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&mk[m](x,y))M[y][x]=!M[y][x]};
+    function pen(){let p=0;
+      for(let t=0;t<2;t++){for(let a=0;a<size;a++){let run=1;for(let b=1;b<size;b++){const c=t?M[b][a]:M[a][b],pv=t?M[b-1][a]:M[a][b-1];if(c===pv){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}}
+      for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+      const pat=[1,0,1,1,1,0,1,0,0,0,0],pat2=pat.slice().reverse();
+      for(let a=0;a<size;a++)for(let b=0;b<=size-11;b++)for(let t=0;t<2;t++){let m1=true,m2=true;for(let k=0;k<11;k++){const c=(t?M[b+k][a]:M[a][b+k])?1:0;if(c!==pat[k])m1=false;if(c!==pat2[k])m2=false}if(m1)p+=40;if(m2)p+=40}
+      let dark=0;for(const r of M)for(const c of r)if(c)dark++;p+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10;return p}
+    let best=0,bp=Infinity;for(let m=0;m<8;m++){apply(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}apply(m)}
+    apply(best);fmt(best);return M}
+  return{encode}})();
+
+const fm2=n=>{const s=fmt(n);return /\.\d$/.test(s)?s+"0":s};
+/* ---------- business: invoices, stock, profit and loss ---------- */
+const B=()=>{S.biz=S.biz||{};return S.biz};
+const R2=n=>Math.round((+n||0)*100)/100;
+const UNITS=["pcs","kg","g","ltr","box","pack","dozen","set","hr","day"];
+const GSTR=[0,5,12,18,28];
+let BT="inv",BP="m0",IV=null,SK=null,BX=null;
+const invById=id=>(S.invoices||[]).find(x=>x.id===id);
+const stockById=id=>(S.stock||[]).find(x=>x.id===id);
+const gstOn=()=>B().gstOn!==false;
+const numFmt=n=>String(+(+n).toFixed(3));
+
+function invCalc(iv){const on=iv.gst!==false;
+  const sub=R2((iv.lines||[]).reduce((s,l)=>s+(+l.qty||0)*(+l.rate||0),0));
+  const disc=Math.min(R2(iv.disc||0),sub),k=sub>0?(sub-disc)/sub:1;
+  const rates={};let gst=0,cogs=0;
+  (iv.lines||[]).forEach(l=>{const a=(+l.qty||0)*(+l.rate||0)*k,g=on?a*(+l.gst||0)/100:0;gst+=g;if(g)rates[l.gst]=(rates[l.gst]||0)+g;cogs+=(+l.qty||0)*(+l.cost||0)});
+  gst=R2(gst);const taxable=R2(sub-disc),total=R2(taxable+gst),paid=R2(iv.paid||0);
+  return{sub,disc,taxable,gst,rates,total,cogs:R2(cogs),paid,bal:R2(total-paid)}}
+function invStatus(iv){const c=invCalc(iv);
+  if(c.bal<=0.005)return{t:"Paid",c:"paid"};
+  if(iv.due&&iv.due<today())return{t:"Overdue",c:"over"};
+  return c.paid>0?{t:"Partly paid",c:"part"}:{t:"Unpaid",c:"unpaid"}}
+function invNo(){const b=B();return(b.prefix||"INV")+"-"+String(b.next||1).padStart(4,"0")}
+function upiLink(iv,amt){const b=B();if(!b.upi||S.settings.currency!=="INR"||!(amt>0.004))return"";
+  return"upi://pay?pa="+b.upi.trim()+"&pn="+encodeURIComponent(b.upiName||b.name||"Business")+"&am="+amt.toFixed(2)+"&cu=INR&tn="+encodeURIComponent("Invoice "+iv.no)}
+function qrSvg(text,px,label){let M=null;try{M=QR.encode(text)}catch(e){}if(!M)return"";const n=M.length;let d="";
+  for(let y=0;y<n;y++){let x=0;while(x<n){if(M[y][x]){let w=1;while(x+w<n&&M[y][x+w])w++;d+=`M${x+4} ${y+4}h${w}v1h-${w}z`;x+=w}else x++}}
+  return`<svg class="qrsvg" viewBox="0 0 ${n+8} ${n+8}" width="${px}" height="${px}" role="img" aria-label="${esc(label||"QR code")}"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+function inWords(v){const n0=Math.floor(Math.abs(v)),ps=Math.round((Math.abs(v)-n0)*100);
+  const o=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],t=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  const b100=n=>n<20?o[n]:t[Math.floor(n/10)]+(n%10?" "+o[n%10]:"");
+  const b1k=n=>(n>=100?o[Math.floor(n/100)]+" Hundred"+(n%100?" ":""):"")+(n%100?b100(n%100):"");
+  let n=n0,s=[];const cr=Math.floor(n/1e7);n%=1e7;const lk=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;
+  if(cr)s.push(b1k(cr)+" Crore");if(lk)s.push(b100(lk)+" Lakh");if(th)s.push(b100(th)+" Thousand");if(n)s.push(b1k(n));
+  let r=s.length?s.join(" "):"Zero";return"Rupees "+r+(ps?" and "+b100(ps)+" Paise":"")+" Only"}
+const waNum=p=>{let d=String(p||"").replace(/\D/g,"");if(d.length===11&&d[0]==="0")d=d.slice(1);if(d.length===10)d="91"+d;return d}
+function waLink(iv){const c=invCalc(iv),b=B();
+  const msg=`Hello ${iv.cust.name},\n\nInvoice ${iv.no} from ${b.name||"us"}\nDate: ${pdate(iv.date)}${iv.due?"\nDue: "+pdate(iv.due):""}\nTotal: ${fm2(c.total)}${c.paid>0?"\nPaid: "+fm2(c.paid):""}\n${c.bal>0.005?"Balance due: "+fm2(c.bal)+(b.upi?"\nPay by UPI: "+b.upi:""):"Paid in full. Thank you!"}\n\nThank you for your business.`;
+  return"https://wa.me/"+waNum(iv.cust.phone)+"?text="+encodeURIComponent(msg)}
+
+/* stock helpers */
+function stockApply(iv,sign){(iv.lines||[]).forEach(l=>{const s=l.item&&stockById(l.item);if(s)s.qty=R2((+s.qty||0)+sign*(+l.qty||0))})}
+function addPayment(iv,amt,accId,date){amt=R2(amt);if(amt<=0)return;let tx="";
+  if(accId){const t={id:uid(),type:"income",amount:amt,accountId:accId,toAccountId:"",category:"Business",note:"Invoice "+iv.no+" · "+iv.cust.name,date,ts:Date.now()};S.txns.push(t);tx=t.id}
+  iv.pays=iv.pays||[];iv.pays.push({id:uid(),date,amt,acc:accId,tx});iv.paid=R2((iv.paid||0)+amt)}
+
+/* profit and loss */
+function pnlRange(v){const n=new Date(),y=n.getFullYear(),m=n.getMonth();
+  if(v==="m0")return[iso(new Date(y,m,1)),iso(new Date(y,m+1,0)),"This month"];
+  if(v==="m1")return[iso(new Date(y,m-1,1)),iso(new Date(y,m,0)),"Last month"];
+  if(v==="fy"){const f=m>=3?y:y-1;return[f+"-04-01",(f+1)+"-03-31","This financial year"]}
+  if(v==="lastfy"){const f=(m>=3?y:y-1)-1;return[f+"-04-01",(f+1)+"-03-31","Last financial year"]}
+  return["0000-00-00","9999-12-31","All time"]}
+function bizPnl(from,to){
+  const ivs=(S.invoices||[]).filter(i=>i.date>=from&&i.date<=to),ex=(S.bizExp||[]).filter(e=>e.date>=from&&e.date<=to);
+  let rev=0,cogs=0,gst=0;const items={};
+  ivs.forEach(iv=>{const c=invCalc(iv);rev+=c.taxable;cogs+=c.cogs;gst+=c.gst;const k=c.sub>0?c.taxable/c.sub:1;
+    iv.lines.forEach(l=>{const a=(+l.qty||0)*(+l.rate||0)*k,co=(+l.qty||0)*(+l.cost||0);const it=items[l.name]||(items[l.name]={rev:0,profit:0,qty:0});it.rev+=a;it.profit+=a-co;it.qty+=+l.qty||0})});
+  const exp=R2(ex.reduce((s,e)=>s+(+e.amount||0),0));rev=R2(rev);cogs=R2(cogs);const gp=R2(rev-cogs);
+  let recv=0;(S.invoices||[]).forEach(iv=>{const c=invCalc(iv);if(c.bal>0)recv+=c.bal});
+  let cash=0;(S.invoices||[]).forEach(iv=>(iv.pays||[]).forEach(p=>{if(p.date>=from&&p.date<=to)cash+=+p.amt||0}));
+  const sv=(S.stock||[]).reduce((s,x)=>s+Math.max(0,+x.qty||0)*(+x.cost||0),0);
+  return{ivs,ex,rev,cogs,gp,exp,net:R2(gp-exp),gst:R2(gst),recv:R2(recv),cash:R2(cash),stockValue:R2(sv),margin:rev>0?gp/rev*100:0,top:Object.entries(items).sort((a,b)=>b[1].rev-a[1].rev).slice(0,5)}}
+
+/* ---------- screens ---------- */
+function vBiz(){const b=B(),t=today(),ivs=S.invoices||[];
+  const out=R2(ivs.reduce((s,iv)=>s+Math.max(0,invCalc(iv).bal),0));
+  const over=ivs.filter(iv=>invCalc(iv).bal>0.005&&iv.due&&iv.due<t).length,open=ivs.filter(iv=>invCalc(iv).bal>0.005).length;
+  const r=pnlRange("m0"),pm=bizPnl(r[0],r[1]);
+  const seg=`<div class="seg" role="tablist">${[["inv","Invoices"],["stk","Stock"],["pnl","Profit and loss"]].map(x=>`<button data-act="bt" data-v="${x[0]}" aria-pressed="${BT===x[0]}">${x[1]}</button>`).join("")}</div>`;
+  const hero=`<section class="hero lux"><div class="eyebrow">${esc(b.name||"My business")} · yet to collect</div><div class="big">${bigMoney(out)}</div>
+    <div class="sub" style="margin-top:8px"><span>${open} unpaid invoice${open===1?"":"s"}</span><span>${over?`<b class="num neg">${over} overdue</b>`:"None overdue"}</span></div>
+    <div class="sub" style="margin-top:4px"><span>This month: sales <b class="num">${fm2(pm.rev)}</b></span><span>Profit <b class="num ${pm.net<0?"neg":"pos"}">${fm2(pm.net)}</b></span></div></section>`;
+  return hero+seg+(BT==="stk"?bizStock():BT==="pnl"?bizPnlView():bizInvoices())}
+function bizInvoices(){const ivs=(S.invoices||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no));
+  const row=iv=>{const c=invCalc(iv),st=invStatus(iv);return`<button class="irow" data-act="inv" data-id="${iv.id}"><span class="stx"><b>${esc(iv.cust.name)}</b><small>${esc(iv.no)} · ${pdate(iv.date).slice(0,6)}${st.c!=="paid"&&iv.due?" · due "+pdate(iv.due).slice(0,6):""}</small></span><span class="irt"><b class="num">${fm2(c.total)}</b><i class="ist ${st.c}">${st.t}${st.c==="part"?" · "+fm2(c.bal)+" left":""}</i></span></button>`};
+  return`<section class="sec"><div class="sec-h"><h2>Invoices</h2><button data-act="newinv">+ New invoice</button></div>
+   ${ivs.length?`<div class="list">${ivs.map(row).join("")}</div>`:`<div class="empty"><b>No invoices yet</b><p>Create your first invoice. It gets a PDF, a UPI payment QR and a WhatsApp share button.</p></div>`}</section>`}
+function bizStock(){const st=(S.stock||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const val=st.reduce((s,x)=>s+Math.max(0,+x.qty||0)*(+x.cost||0),0),low=st.filter(x=>(+x.qty||0)<=(+x.low||0)).length;
+  const row=x=>{const q=+x.qty||0,isLow=q<=(+x.low||0);return`<button class="irow" data-act="stk" data-id="${x.id}"><span class="stx"><b>${esc(x.name)}</b><small>${esc(x.sku||"No code")} · sell ${fm2(x.price||0)}${x.cost?" · cost "+fm2(x.cost):""}</small></span><span class="irt"><b class="num">${numFmt(q)} ${esc(x.unit||"")}</b>${isLow?`<i class="ist ${q<=0?"over":"part"}">${q<=0?"Out of stock":"Low stock"}</i>`:""}</span></button>`};
+  return`<section class="sec"><div class="sec-h"><h2>Stock</h2><button data-act="newstk">+ Add item</button></div>
+   <div class="tcmp"><div><small>Stock value (at cost)</small><b>${fm2(val)}</b><i>${st.length} item${st.length===1?"":"s"}</i></div><div><small>Needs restocking</small><b class="${low?"neg":""}">${low}</b><i>${low?"at or below alert level":"all good"}</i></div></div>
+   ${st.length?`<div class="list">${st.map(row).join("")}</div>`:`<div class="empty"><b>No stock items</b><p>Add what you sell with its price and cost. Invoices then reduce stock by themselves and profit is worked out for you.</p></div>`}</section>`}
+function bizPnlView(){const r=pnlRange(BP),P=bizPnl(r[0],r[1]);
+  const line=(a,b,s)=>`<div class="tl${s?" "+s:""}"><span>${a}</span><b>${b}</b></div>`;
+  const opts=[["m0","This month"],["m1","Last month"],["fy","This financial year"],["lastfy","Last financial year"],["all","All time"]];
+  return`<section class="sec"><div class="sec-h"><h2>Profit and loss</h2></div>
+   <div class="field"><label for="bpP">Period</label><select id="bpP">${opts.map(o=>`<option value="${o[0]}"${o[0]===BP?" selected":""}>${o[1]}</option>`).join("")}</select></div>
+   <div class="itrhead"><small>Net profit · ${esc(r[2])}</small><strong class="${P.net<0?"neg":""}">${P.net<0?"−":""}${fm2(Math.abs(P.net))}</strong><span>${P.ivs.length} invoice${P.ivs.length===1?"":"s"} · gross margin ${P.margin.toFixed(1)}%</span></div>
+   <div class="tbl">${line("Sales (without GST)",fm2(P.rev))}${line("Cost of goods sold","−"+fm2(P.cogs))}${line("Gross profit",fm2(P.gp),"sub")}${line("Business expenses","−"+fm2(P.exp))}${line("Net profit",(P.net<0?"−":"")+fm2(Math.abs(P.net)),"tot")}</div>
+   <div class="tbl">${line("GST collected",fm2(P.gst))}${line("Money received in this period",fm2(P.cash))}${line("Still to collect (all invoices)",fm2(P.recv))}${line("Stock value at cost",fm2(P.stockValue))}</div>
+   ${P.top.length?`<div class="sec-h"><h2>Best sellers</h2></div><div class="list">${P.top.map(([n,v])=>`<div class="irow static"><span class="stx"><b>${esc(n)}</b><small>${numFmt(v.qty)} sold</small></span><span class="irt"><b class="num">${fm2(v.rev)}</b><i class="ist ${v.profit<0?"over":"paid"}">${v.profit<0?"Loss ":"Profit "}${fm2(Math.abs(v.profit))}</i></span></div>`).join("")}</div>`:""}
+   <div class="sec-h"><h2>Business expenses</h2><button data-act="newbexp">+ Add expense</button></div>
+   ${P.ex.length?`<div class="list">${P.ex.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<button class="irow" data-act="bexp" data-id="${e.id}"><span class="stx"><b>${esc(e.name)}</b><small>${pdate(e.date)}</small></span><span class="irt"><b class="num">${fm2(e.amount)}</b></span></button>`).join("")}</div>`:`<div class="empty"><p>No expenses in this period. Add rent, salaries, transport or anything else you spend to run the business so the profit is true.</p></div>`}
+   <button class="primary" data-act="pnlpdf">Profit and loss PDF</button></section>`}
+
+/* business details */
+function bizSheet(first){const b=B();
+  openSheet(`<div class="sheet-head"><h2>Business details</h2>${close$}</div>
+  ${first?`<p class="hint" style="font-size:14px">Add your business name once. It appears at the top of every invoice.</p>`:""}
+  <div class="field"><label for="bz_name">Business name</label><input id="bz_name" value="${esc(b.name||"")}" placeholder="e.g. Sharma Traders" autocomplete="off"></div>
+  <div class="row2"><div class="field"><label for="bz_phone">Phone</label><input id="bz_phone" inputmode="tel" value="${esc(b.phone||"")}" placeholder="10 digit number"></div><div class="field"><label for="bz_email">Email</label><input id="bz_email" inputmode="email" value="${esc(b.email||"")}" placeholder="Optional"></div></div>
+  <div class="field"><label for="bz_addr">Address</label><textarea id="bz_addr" class="short" placeholder="Shop number, street, city, PIN">${esc(b.addr||"")}</textarea></div>
+  <div class="field"><label for="bz_gstin">GST number (optional)</label><input id="bz_gstin" value="${esc(b.gstin||"")}" placeholder="15 character GSTIN" maxlength="15" autocomplete="off"></div>
+  <div class="row2"><div class="field"><label for="bz_upi">UPI ID for payments</label><input id="bz_upi" inputmode="email" value="${esc(b.upi||"")}" placeholder="name@bank" autocomplete="off"></div><div class="field"><label for="bz_upiName">Name shown on payment</label><input id="bz_upiName" value="${esc(b.upiName||"")}" placeholder="Same as business"></div></div>
+  <div class="row2"><div class="field"><label for="bz_prefix">Invoice prefix</label><input id="bz_prefix" value="${esc(b.prefix||"INV")}" maxlength="8"></div><div class="field"><label for="bz_next">Next number</label><input id="bz_next" inputmode="numeric" value="${b.next||1}"></div></div>
+  <div class="field"><label for="bz_acc">Payments are received into</label><select id="bz_acc"><option value="">Ask each time</option>${S.accounts.map(a=>`<option value="${a.id}"${a.id===b.accountId?" selected":""}>${esc(a.name)}</option>`).join("")}</select></div>
+  <div class="field"><label for="bz_terms">Terms shown on invoice</label><textarea id="bz_terms" class="short" placeholder="e.g. Payment due within 15 days.">${esc(b.terms==null?"Payment is due by the date shown above. Thank you for your business.":b.terms)}</textarea></div>
+  <label class="check"><input type="checkbox" id="bz_gstOn"${b.gstOn!==false?" checked":""}><span>Charge GST on invoices</span></label>
+  <p class="hint">The UPI QR on each invoice carries the exact amount still due, so customers pay with one scan. The QR works with any UPI app.</p>
+  <p class="err" id="bz_err"></p><button class="primary" data-act="savebiz">Save</button>`)}
+function saveBiz(){const g=id=>$(id).value.trim();const b=B();
+  if(!g("#bz_name"))return $("#bz_err").textContent="Enter your business name.";
+  const upi=g("#bz_upi");if(upi&&!/^[\w.\-]{2,}@[A-Za-z0-9]{2,}$/.test(upi))return $("#bz_err").textContent="The UPI ID should look like name@bank.";
+  const gs=g("#bz_gstin").toUpperCase();if(gs&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(gs))return $("#bz_err").textContent="The GST number should have 15 characters, like 22AAAAA0000A1Z5.";
+  const nx=parseInt(g("#bz_next"),10);
+  Object.assign(b,{name:g("#bz_name"),phone:g("#bz_phone"),email:g("#bz_email"),addr:$("#bz_addr").value.trim(),gstin:gs,upi,upiName:g("#bz_upiName"),prefix:(g("#bz_prefix")||"INV").replace(/[^A-Za-z0-9]/g,"").slice(0,8)||"INV",next:nx>0?nx:(b.next||1),accountId:$("#bz_acc").value,terms:$("#bz_terms").value.trim(),gstOn:$("#bz_gstOn").checked});
+  save();closeSheet();render();toast("Business details saved")}
+
+/* invoice form */
+function ivLinesHtml(){const st=(S.stock||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  return IV.lines.map((l,i)=>`<div class="lnbox"><div class="field"><label for="ln_p_${i}">Item ${i+1}</label><select id="ln_p_${i}"><option value="">Type a custom item</option>${st.map(s=>`<option value="${s.id}"${l.item===s.id?" selected":""}>${esc(s.name)} (${numFmt(s.qty||0)} in stock)</option>`).join("")}</select></div>
+   <div class="field"><label for="ln_n_${i}">Description</label><input id="ln_n_${i}" value="${esc(l.name)}" placeholder="What you are selling" autocomplete="off"></div>
+   <div class="row3"><div class="field"><label for="ln_q_${i}">Quantity</label><input id="ln_q_${i}" inputmode="decimal" value="${l.qty||""}" placeholder="1"></div><div class="field"><label for="ln_r_${i}">Price each</label><input id="ln_r_${i}" inputmode="decimal" value="${l.rate===""||l.rate==null?"":l.rate}" placeholder="0"></div>
+    ${gstOn()?`<div class="field"><label for="ln_g_${i}">GST %</label><select id="ln_g_${i}">${GSTR.map(g=>`<option value="${g}"${+l.gst===g?" selected":""}>${g}%</option>`).join("")}</select></div>`:`<div class="field"><label>Amount</label><div class="lnamt" id="ln_a_${i}"></div></div>`}</div>
+   <div class="lnfoot"><span class="lnamt2" id="ln_a2_${i}"></span>${IV.lines.length>1?`<button class="link" data-act="lndel" data-id="${i}">Remove</button>`:""}</div></div>`).join("")}
+function ivRefresh(){const c=invCalc(IV);
+  IV.lines.forEach((l,i)=>{const a=(+l.qty||0)*(+l.rate||0);const e=$("#ln_a_"+i);if(e)e.textContent=fm2(a);const e2=$("#ln_a2_"+i);if(e2)e2.textContent=a?"Line total "+fm2(a):""});
+  const el=$("#ivTot");if(el)el.innerHTML=`<div class="tl"><span>Subtotal</span><b>${fm2(c.sub)}</b></div>${c.disc?`<div class="tl"><span>Discount</span><b>−${fm2(c.disc)}</b></div>`:""}${gstOn()?`<div class="tl"><span>GST</span><b>${fm2(c.gst)}</b></div>`:""}<div class="tl tot"><span>Total</span><b>${fm2(c.total)}</b></div>`}
+function invForm(id){const b=B();
+  if(!b.name){bizSheet(true);return}
+  const old=id?invById(id):null;
+  const t=today();
+  IV=old?JSON.parse(JSON.stringify(old)):{id:"",no:invNo(),date:t,due:addDays(t,15),cust:{name:"",phone:"",addr:"",gstin:""},lines:[{item:"",name:"",qty:1,rate:"",gst:gstOn()?18:0,cost:0,unit:""}],disc:0,notes:"",gst:gstOn(),paid:0,pays:[]};
+  if(!IV.lines.length)IV.lines.push({item:"",name:"",qty:1,rate:"",gst:gstOn()?18:0,cost:0,unit:""});
+  const names=[...new Set((S.invoices||[]).map(i=>i.cust.name))];
+  openSheet(`<div class="sheet-head"><h2>${old?"Edit "+esc(old.no):"New invoice"}</h2>${close$}</div>
+  <div class="field"><label for="iName">Customer name</label><input id="iName" list="custList" value="${esc(IV.cust.name)}" placeholder="Who is this for?" autocomplete="off"><datalist id="custList">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>
+  <div class="row2"><div class="field"><label for="iPhone">WhatsApp number</label><input id="iPhone" inputmode="tel" value="${esc(IV.cust.phone)}" placeholder="10 digit number"></div><div class="field"><label for="iGstin">Customer GST no. (optional)</label><input id="iGstin" value="${esc(IV.cust.gstin||"")}" maxlength="15" autocomplete="off"></div></div>
+  <div class="field"><label for="iAddr">Customer address (optional)</label><textarea id="iAddr" class="short">${esc(IV.cust.addr||"")}</textarea></div>
+  <div class="row2"><div class="field"><label for="iDate">Invoice date</label><input type="date" id="iDate" value="${IV.date}"></div><div class="field"><label for="iDue">Due date</label><input type="date" id="iDue" value="${IV.due||""}"></div></div>
+  <div class="sec-h" style="margin-top:4px"><h2>Items</h2></div>
+  <div id="ivLines">${ivLinesHtml()}</div>
+  <button class="ghost" type="button" data-act="lnadd">+ Add another item</button>
+  <div class="row2"><div class="field"><label for="iDisc">Discount (amount)</label><input id="iDisc" inputmode="decimal" value="${IV.disc||""}" placeholder="0"></div><div class="field"><label for="iNotes">Note on invoice (optional)</label><input id="iNotes" value="${esc(IV.notes||"")}" autocomplete="off"></div></div>
+  <div class="tbl" id="ivTot"></div>
+  ${old?"":`<label class="check"><input type="checkbox" id="iPaidNow"><span>Customer already paid in full</span></label>
+  <div class="field" id="iPayWrap" hidden><label for="iPayAcc">Received into</label><select id="iPayAcc"><option value="">Don't add to my accounts</option>${S.accounts.map(a=>`<option value="${a.id}"${a.id===(b.accountId||(S.accounts.find(x=>x.type==="Cash")||{}).id)?" selected":""}>${esc(a.name)}</option>`).join("")}</select></div>`}
+  <p class="hint">Stock goes down for items picked from your stock list when you save.</p>
+  <p class="err" id="iErr"></p><button class="primary" data-act="saveinv">${old?"Save changes":"Create invoice"}</button>`);ivRefresh()}
+function saveInv(){const g=id=>$(id).value.trim();const b=B();
+  const name=g("#iName");if(!name)return $("#iErr").textContent="Enter the customer name.";
+  const lines=IV.lines.filter(l=>String(l.name).trim()&&+l.qty>0).map(l=>({item:l.item||"",name:String(l.name).trim(),qty:+l.qty,rate:R2(l.rate),gst:gstOn()?+l.gst||0:0,cost:+l.cost||0,unit:l.unit||""}));
+  if(!lines.length)return $("#iErr").textContent="Add at least one item with a name and quantity.";
+  const date=$("#iDate").value;if(!date)return $("#iErr").textContent="Pick the invoice date.";
+  const old=IV.id?invById(IV.id):null;
+  if(old)stockApply(old,+1);
+  const rec={id:old?old.id:uid(),no:old?old.no:IV.no,date,due:$("#iDue").value,cust:{name,phone:g("#iPhone"),addr:$("#iAddr").value.trim(),gstin:g("#iGstin").toUpperCase()},lines,disc:R2(parseFloat($("#iDisc").value)||0),notes:g("#iNotes"),gst:old?old.gst:gstOn(),paid:old?old.paid:0,pays:old?old.pays:[],created:old?old.created:Date.now()};
+  stockApply(rec,-1);S.invoices=S.invoices||[];
+  if(old)S.invoices[S.invoices.indexOf(old)]=rec;else{S.invoices.push(rec);b.next=(+b.next||1)+1}
+  if(!old&&$("#iPaidNow")&&$("#iPaidNow").checked)addPayment(rec,invCalc(rec).total,$("#iPayAcc").value,date);
+  save();closeSheet();BT="inv";render();toast(old?"Invoice updated":"Invoice "+rec.no+" created");if(!old)setTimeout(()=>invSheet(rec.id),250)}
+function bizInput(el){const id=el.id;
+  if(id==="iDisc"){IV.disc=parseFloat(el.value)||0;ivRefresh();return}
+  const m=id.match(/^ln_([nqrg])_(\d+)$/);if(!m)return;const l=IV.lines[+m[2]];if(!l)return;
+  if(m[1]==="n")l.name=el.value;else if(m[1]==="q")l.qty=el.value;else if(m[1]==="r")l.rate=el.value;else l.gst=+el.value;
+  ivRefresh()}
+function bizPick(el){const i=+el.id.slice(5);const l=IV.lines[i];const s=el.value?stockById(el.value):null;
+  if(s){Object.assign(l,{item:s.id,name:s.name,rate:s.price||"",gst:gstOn()?(+s.gst||0):0,cost:+s.cost||0,unit:s.unit||""});if(!+l.qty)l.qty=1}else{l.item="";l.cost=0;l.unit=""}
+  $("#ivLines").innerHTML=ivLinesHtml();ivRefresh()}
+
+/* invoice view and payment */
+function invSheet(id){const iv=invById(id);if(!iv)return;const c=invCalc(iv),st=invStatus(iv),link=upiLink(iv,c.bal);
+  const row=(a,b,s)=>`<div class="tl${s?" "+s:""}"><span>${a}</span><b>${b}</b></div>`;
+  openSheet(`<div class="sheet-head"><h2>${esc(iv.no)}</h2>${close$}</div>
+  <div class="invtop"><div class="stx"><b>${esc(iv.cust.name)}</b><small>${pdate(iv.date)}${iv.due?" · due "+pdate(iv.due):""}</small></div><i class="ist ${st.c}">${st.t}</i></div>
+  <div class="tbl">${iv.lines.map(l=>row(esc(l.name)+` <small>× ${numFmt(l.qty)}${l.unit?" "+esc(l.unit):""}</small>`,fm2((+l.qty||0)*(+l.rate||0)))).join("")}</div>
+  <div class="tbl">${row("Subtotal",fm2(c.sub))}${c.disc?row("Discount","−"+fm2(c.disc)):""}${c.gst?row("GST",fm2(c.gst)):""}${row("Total",fm2(c.total),"tot")}${c.paid?row("Paid",fm2(c.paid)):""}${c.bal>0.005?row("Balance due",fm2(c.bal),"tot"):""}</div>
+  ${link?`<div class="qrbox">${qrSvg(link,168,"UPI payment QR for "+fm2(c.bal))}<div class="stx"><b>Scan to pay ${fm2(c.bal)}</b><small>${esc(B().upi)}</small><small>Opens in any UPI app with the amount filled in. It updates after part payments.</small></div></div>`:(c.bal>0.005&&!B().upi?`<p class="hint">Add your UPI ID in Business details to show a payment QR here and on the PDF.</p>`:"")}
+  ${(iv.pays||[]).length?`<div class="tbl">${iv.pays.map(p=>row("Received "+pdate(p.date).slice(0,6),fm2(p.amt))).join("")}</div>`:""}
+  <div class="btnrow"><button class="primary" data-act="shareinv" data-id="${id}">Share PDF</button><a class="ghost abtn" href="${waLink(iv)}" target="_blank" rel="noopener">WhatsApp message</a></div>
+  <div class="btnrow">${c.bal>0.005?`<button class="ghost" data-act="payinv" data-id="${id}">Record payment</button>`:`<span></span>`}<button class="ghost" data-act="editinv" data-id="${id}">Edit</button></div>
+  <button class="danger" data-act="delinv" data-id="${id}">Delete invoice</button>
+  <p class="hint">Share PDF opens your phone's share menu. Pick WhatsApp there to send the invoice file. WhatsApp message sends a short text with the amount and your UPI ID.</p>`)}
+function paySheet2(id){const iv=invById(id);if(!iv)return;const c=invCalc(iv),b=B();
+  const def=b.accountId||(S.accounts.find(a=>a.type==="Bank")||S.accounts[0]||{}).id||"";
+  openSheet(`<div class="sheet-head"><button class="iconbtn" data-act="inv" data-id="${id}" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Record payment</h2>${close$}</div>
+  <p class="hint" style="font-size:14px"><b style="color:var(--fg)">${esc(iv.no)}</b> · ${esc(iv.cust.name)} · balance ${fm2(c.bal)}</p>
+  <div class="row2"><div class="field"><label for="pyAmt">Amount received</label><input id="pyAmt" inputmode="decimal" value="${c.bal}"></div><div class="field"><label for="pyDate">Date</label><input type="date" id="pyDate" value="${today()}"></div></div>
+  <div class="field"><label for="pyAcc">Received into</label><select id="pyAcc"><option value="">Don't add to my accounts</option>${S.accounts.map(a=>`<option value="${a.id}"${a.id===def?" selected":""}>${esc(a.name)}</option>`).join("")}</select></div>
+  <p class="hint">The money is added to the account you pick as business income.</p>
+  <p class="err" id="pyErr"></p><button class="primary" data-act="dopayinv" data-id="${id}">Save payment</button>`)}
+function doPayInv(id){const iv=invById(id);if(!iv)return;const amt=parseFloat($("#pyAmt").value.replace(/,/g,""))||0;
+  if(amt<=0)return $("#pyErr").textContent="Enter the amount you received.";
+  addPayment(iv,amt,$("#pyAcc").value,$("#pyDate").value||today());save();render();invSheet(id);toast("Payment recorded")}
+function delInv(id){const iv=invById(id);if(!iv)return;
+  confirmSheet("Delete "+iv.no+"?","The invoice is removed, stock is put back and any payments you recorded for it are taken out of your accounts.","Delete invoice",()=>{
+    const ids=new Set((iv.pays||[]).map(p=>p.tx).filter(Boolean));S.txns=S.txns.filter(t=>!ids.has(t.id));stockApply(iv,+1);S.invoices=S.invoices.filter(x=>x.id!==id);save()})}
+
+/* stock form */
+function stkForm(id){const x=id?stockById(id):null;
+  SK=x?Object.assign({},x):{id:"",name:"",sku:"",unit:"pcs",price:"",cost:"",qty:0,low:5,gst:gstOn()?18:0};
+  openSheet(`<div class="sheet-head"><h2>${x?"Edit item":"Add item"}</h2>${close$}</div>
+  <div class="field"><label for="k_name">Item name</label><input id="k_name" value="${esc(SK.name)}" placeholder="e.g. LED bulb 9W" autocomplete="off"></div>
+  <div class="row2"><div class="field"><label for="k_sku">Code or barcode (optional)</label><input id="k_sku" value="${esc(SK.sku||"")}" autocomplete="off"></div><div class="field"><label for="k_unit">Unit</label><select id="k_unit">${UNITS.map(u=>`<option${u===SK.unit?" selected":""}>${u}</option>`).join("")}</select></div></div>
+  <div class="row2"><div class="field"><label for="k_price">Selling price</label><input id="k_price" inputmode="decimal" value="${SK.price}" placeholder="0"></div><div class="field"><label for="k_cost">Cost price (what you paid)</label><input id="k_cost" inputmode="decimal" value="${SK.cost}" placeholder="0"></div></div>
+  <div class="row3"><div class="field"><label for="k_qty">In stock</label><input id="k_qty" inputmode="decimal" value="${SK.qty}"></div><div class="field"><label for="k_low">Alert at or below</label><input id="k_low" inputmode="decimal" value="${SK.low}"></div>${gstOn()?`<div class="field"><label for="k_gst">GST %</label><select id="k_gst">${GSTR.map(g=>`<option value="${g}"${+SK.gst===g?" selected":""}>${g}%</option>`).join("")}</select></div>`:`<div></div>`}</div>
+  ${x?`<div class="setgroup"><h3>Add or remove stock</h3><p>Use a plus number when new goods arrive and a minus number for damaged or lost goods.</p><div class="row2"><div class="field"><input id="k_adj" inputmode="decimal" placeholder="e.g. 50 or -3" aria-label="Quantity to add or remove"></div><button class="ghost" data-act="adjstk" data-id="${id}">Update stock</button></div></div>`:""}
+  <p class="hint">Cost price is used to work out your profit on each sale.</p>
+  <p class="err" id="kErr"></p><button class="primary" data-act="savestk">Save item</button>
+  ${x?`<button class="danger" data-act="delstk" data-id="${id}">Delete item</button>`:""}`)}
+function saveStk(){const g=id=>$(id).value.trim(),n=id=>parseFloat(String($(id).value).replace(/,/g,""))||0;
+  if(!g("#k_name"))return $("#kErr").textContent="Enter the item name.";
+  const rec={id:SK.id||uid(),name:g("#k_name"),sku:g("#k_sku"),unit:$("#k_unit").value,price:R2(n("#k_price")),cost:R2(n("#k_cost")),qty:R2(n("#k_qty")),low:n("#k_low"),gst:$("#k_gst")?+$("#k_gst").value:0};
+  S.stock=S.stock||[];const i=S.stock.findIndex(x=>x.id===rec.id);if(i>=0)S.stock[i]=rec;else S.stock.push(rec);
+  save();closeSheet();BT="stk";render();toast("Item saved")}
+
+/* business expenses */
+function bexpForm(id){const e=id?(S.bizExp||[]).find(x=>x.id===id):null;
+  BX=e?Object.assign({},e):{id:"",name:"",amount:"",date:today(),acc:"",tx:""};
+  openSheet(`<div class="sheet-head"><h2>${e?"Edit expense":"Business expense"}</h2>${close$}</div>
+  <div class="field"><label for="be_name">What was it for?</label><input id="be_name" value="${esc(BX.name)}" placeholder="e.g. Shop rent, salary, transport" autocomplete="off"></div>
+  <div class="row2"><div class="field"><label for="be_amt">Amount</label><input id="be_amt" inputmode="decimal" value="${BX.amount}" placeholder="0"></div><div class="field"><label for="be_date">Date</label><input type="date" id="be_date" value="${BX.date}"></div></div>
+  ${e?"":`<div class="field"><label for="be_acc">Paid from</label><select id="be_acc"><option value="">Don't take it from an account</option>${S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></div>`}
+  <p class="hint">${e?"":"If you pick an account, the money is also taken out of it in your ledger. "}This only affects the profit and loss, not your personal spending reports.</p>
+  <p class="err" id="beErr"></p><button class="primary" data-act="savebexp">Save expense</button>
+  ${e?`<button class="danger" data-act="delbexp" data-id="${id}">Delete expense</button>`:""}`)}
+function saveBexp(){const name=$("#be_name").value.trim(),amt=parseFloat($("#be_amt").value.replace(/,/g,""))||0;
+  if(!name)return $("#beErr").textContent="Enter what the expense was for.";if(amt<=0)return $("#beErr").textContent="Enter the amount.";
+  const date=$("#be_date").value||today();S.bizExp=S.bizExp||[];
+  if(BX.id){const e=S.bizExp.find(x=>x.id===BX.id);Object.assign(e,{name,amount:R2(amt),date});const t=e.tx&&S.txns.find(x=>x.id===e.tx);if(t){t.amount=R2(amt);t.date=date;t.note=name}}
+  else{const rec={id:uid(),name,amount:R2(amt),date,acc:$("#be_acc").value,tx:""};
+    if(rec.acc){const t={id:uid(),type:"expense",amount:rec.amount,accountId:rec.acc,toAccountId:"",category:"Other",note:name+" (business)",date,ts:Date.now()};S.txns.push(t);rec.tx=t.id}
+    S.bizExp.push(rec)}
+  save();closeSheet();BT="pnl";render();toast("Expense saved")}
+
+/* PDFs */
+function pdfWrap(p,s,maxw,size,bold){const words=String(s==null?"":s).replace(/\s+/g," ").trim().split(" "),out=[];let cur="";
+  words.forEach(w=>{const t=cur?cur+" "+w:w;if(p.tw(t,size,bold)<=maxw)cur=t;else{if(cur)out.push(cur);cur=p.tw(w,size,bold)>maxw?p.fit(w,maxw,size,bold):w}});if(cur)out.push(cur);return out}
+function pdfQr(p,x,y,size,text){let M=null;try{M=QR.encode(text)}catch(e){}if(!M)return false;const n=M.length,qz=2,cell=size/(n+2*qz);
+  p.rect(x,y,size,size,[1,1,1]);
+  for(let r=0;r<n;r++){let c=0;while(c<n){if(M[r][c]){let w=1;while(c+w<n&&M[r][c+w])w++;p.rect(x+(qz+c)*cell,y+(qz+r)*cell,w*cell+.25,cell+.25,[0,0,0]);c+=w}else c++}}
+  return true}
+function buildInvoice(iv){const b=B(),c=invCalc(iv),st=invStatus(iv),on=iv.gst!==false,p=makePdf();p.page();
+  const R=555,L=40;
+  p.rect(0,0,p.W,8,ORG);
+  let y=44;p.text(L,y,p.fit(b.name||"Business",320,18,true),{size:18,bold:true});y+=16;
+  const info=[...pdfWrap(p,b.addr||"",300,8.5),b.phone?"Phone: "+b.phone+(b.email?"   Email: "+b.email:""):(b.email?"Email: "+b.email:""),b.gstin?"GSTIN: "+b.gstin:""].filter(Boolean).slice(0,5);
+  info.forEach(s=>{p.text(L,y,s,{size:8.5,color:MUT});y+=12});
+  p.text(R,52,on?"TAX INVOICE":"INVOICE",{size:20,bold:true,color:ORG,align:"right"});
+  const meta=[["Invoice no.",iv.no],["Date",pdate(iv.date)]];if(iv.due)meta.push(["Due date",pdate(iv.due)]);
+  meta.forEach((m,i)=>{p.text(430,72+i*13,m[0],{size:8.5,color:MUT});p.text(R,72+i*13,m[1],{size:8.5,bold:true,align:"right"})});
+  const sc=st.c==="paid"?GRN:st.c==="over"?RED:st.c==="part"?[.8,.45,0]:MUT,lab=st.t.toUpperCase(),lw=p.tw(lab,8,true)+16;
+  p.rect(R-lw,72+meta.length*13+2,lw,16,sc);p.text(R-lw/2,72+meta.length*13+13.5,lab,{size:8,bold:true,color:[1,1,1],align:"center"});
+  y=Math.max(y,72+meta.length*13+26)+6;p.line(L,y,R,y,LINE,1);y+=20;
+  // bill to + amount due
+  p.text(L,y,"BILL TO",{size:8,bold:true,color:MUT});
+  p.text(L,y+15,p.fit(iv.cust.name,300,12,true),{size:12,bold:true});let by=y+29;
+  if(iv.cust.phone){p.text(L,by,"Phone: "+iv.cust.phone,{size:8.5,color:MUT});by+=12}
+  pdfWrap(p,iv.cust.addr||"",300,8.5).slice(0,3).forEach(s=>{p.text(L,by,s,{size:8.5,color:MUT});by+=12});
+  if(iv.cust.gstin){p.text(L,by,"GSTIN: "+iv.cust.gstin,{size:8.5,color:MUT});by+=12}
+  p.rect(380,y-6,175,54,SOFT);p.text(392,y+9,c.bal>0.005?"Balance due":"Total paid",{size:8.5,color:MUT});
+  p.text(392,y+32,fm2(c.bal>0.005?c.bal:c.total),{size:17,bold:true,color:c.bal>0.005?INK:GRN});
+  y=Math.max(by,y+54)+16;
+  // table
+  const col=on?{q:352,r:424,g:468,a:R-6,dw:262}:{q:392,r:470,a:R-6,dw:312};
+  const head=()=>{p.rect(L,y,R-L,20,INK);const h=o=>({size:8,bold:true,color:[1,1,1],...o});
+    p.text(L+6,y+13.5,"#",h());p.text(L+24,y+13.5,"Description",h());p.text(col.q,y+13.5,"Qty",h({align:"right"}));p.text(col.r,y+13.5,"Rate",h({align:"right"}));
+    if(on)p.text(col.g,y+13.5,"GST",h({align:"right"}));p.text(col.a,y+13.5,"Amount",h({align:"right"}));y+=20};
+  head();
+  iv.lines.forEach((l,i)=>{const nm=pdfWrap(p,l.name,col.dw,9).slice(0,2),h=nm.length>1?32:22;
+    if(y+h>760){p.page();y=50;head()}
+    if(i%2)p.rect(L,y,R-L,h,[.975,.975,.98]);
+    const ty=y+(nm.length>1?13:14.5);
+    p.text(L+6,ty,String(i+1),{size:9,color:MUT});nm.forEach((s,k)=>p.text(L+24,ty+k*11,s,{size:9}));
+    p.text(col.q,ty,numFmt(l.qty)+(l.unit?" "+l.unit:""),{size:9,align:"right"});p.text(col.r,ty,pnum(l.rate),{size:9,align:"right"});
+    if(on)p.text(col.g,ty,(+l.gst||0)+"%",{size:9,align:"right"});p.text(col.a,ty,pnum((+l.qty||0)*(+l.rate||0)),{size:9,align:"right"});
+    p.line(L,y+h,R,y+h,LINE);y+=h});
+  y+=14;if(y>610){p.page();y=50}
+  const top=y;
+  // totals (right)
+  const tr=(a,v,o)=>{o=o||{};if(o.bg)p.rect(360,y-4,R-360,22,o.bg);p.text(370,y+11,a,{size:o.size||9,bold:!!o.bold,color:o.c});p.text(R-8,y+11,v,{size:o.size||9,bold:!!o.bold,align:"right",color:o.c});y+=o.bg?24:18};
+  tr("Subtotal",pnum(c.sub));if(c.disc)tr("Discount","-"+pnum(c.disc));
+  if(on)Object.keys(c.rates).sort((a,z)=>a-z).forEach(r=>tr("GST @ "+r+"%",pnum(c.rates[r])));
+  y+=2;tr("Total",pnum(c.total),{bold:true,bg:SOFT,size:11});
+  if(c.paid)tr("Paid","-"+pnum(c.paid),{c:GRN});
+  if(c.bal>0.005)tr("Balance due",pnum(c.bal),{bold:true,size:11,c:ORG});
+  const rEnd=y;
+  // left: words, payment
+  let ly=top+2;
+  if(S.settings.currency==="INR"){p.text(L,ly+9,"Amount in words",{size:8,color:MUT});ly+=12;pdfWrap(p,inWords(c.total),300,8.5,true).slice(0,3).forEach(s=>{p.text(L,ly+9,s,{size:8.5,bold:true});ly+=11});ly+=8}
+  const link=upiLink(iv,c.bal);
+  if(c.bal>0.005&&link){const qy=Math.max(ly,top+46);if(qy+112>790){p.page();ly=50}else ly=qy;
+    p.rect(L,ly,300,108,SOFT);pdfQr(p,L+8,ly+8,92,link);
+    p.text(L+110,ly+24,"Pay by UPI",{size:11,bold:true});p.text(L+110,ly+40,"Scan with any UPI app. The amount",{size:8.5,color:MUT});p.text(L+110,ly+51,"is already filled in.",{size:8.5,color:MUT});
+    p.text(L+110,ly+72,fm2(c.bal),{size:13,bold:true,color:ORG});p.text(L+110,ly+88,p.fit(b.upi,185,8.5),{size:8.5,color:MUT});ly+=116}
+  else if(c.bal<=0.005){p.rect(L,ly,300,38,[.92,.97,.94]);p.text(L+12,ly+23,"Paid in full. Thank you!",{size:11,bold:true,color:GRN});ly+=46}
+  y=Math.max(rEnd,ly)+10;
+  const note=[iv.notes?"Note: "+iv.notes:"",b.terms||""].filter(Boolean);
+  if(note.length){if(y>770){p.page();y=50}p.text(L,y+10,"Notes and terms",{size:8,bold:true,color:MUT});y+=14;note.forEach(n=>pdfWrap(p,n,R-L,8.5).slice(0,4).forEach(s=>{if(y>800){p.page();y=50}p.text(L,y+8,s,{size:8.5});y+=11}))}
+  return p.build((b.name||"")+(b.name?" - ":"")+"Computer generated invoice - made with Account Ledger")}
+function buildPnl(from,to,label){const P=bizPnl(from,to),b=B(),p=makePdf();p.page();
+  pdfHeader(p,"Profit and loss statement",[b.name||S.settings.name||"My business",label]);
+  let y=112;p.text(40,y,"Period",{size:8,color:MUT});p.text(40,y+13,from<"1900"?"All time":pdate(from)+" to "+pdate(to>"9000"?today():to),{size:11,bold:true});
+  p.text(300,y,"Generated",{size:8,color:MUT});p.text(300,y+13,pdate(today()),{size:11,bold:true});y+=38;
+  const row=(a,v,o)=>{o=o||{};if(y>790){p.page();y=50}if(o.bg)p.rect(40,y,515,22,o.bg);p.text(46,y+14,a,{size:o.size||9.5,bold:!!o.bold,color:o.c});p.text(549,y+14,v,{size:o.size||9.5,bold:!!o.bold,align:"right",color:o.c});p.line(40,y+(o.bg?22:20),555,y+(o.bg?22:20),LINE);y+=o.bg?22:20};
+  const sec=t=>{if(y>760){p.page();y=50}y+=10;p.text(40,y,t,{size:10,bold:true});y+=8};
+  sec("Income");row("Sales (without GST)",pnum(P.rev));
+  sec("Cost of goods sold");row("Cost of items sold","-"+pnum(P.cogs));row("Gross profit",pnum(P.gp)+"   ("+P.margin.toFixed(1)+"%)",{bold:true,bg:SOFT});
+  sec("Business expenses");
+  const ex=P.ex.slice().sort((a,z)=>a.date.localeCompare(z.date));
+  if(!ex.length)row("No expenses recorded","-");ex.forEach(e=>row(pdate(e.date).slice(0,6)+"   "+p.fit(e.name,330,9.5),"-"+pnum(e.amount)));
+  if(ex.length)row("Total expenses","-"+pnum(P.exp),{bold:true});
+  y+=8;row(P.net<0?"Net loss":"Net profit",(P.net<0?"-":"")+pnum(P.net),{bold:true,bg:[.93,.93,.95],size:12,c:P.net<0?RED:GRN});
+  sec("Other figures");row("GST collected from customers",pnum(P.gst));row("Money received in this period",pnum(P.cash));row("Still to collect from customers",pnum(P.recv));row("Stock value at cost today",pnum(P.stockValue));
+  if(P.top.length){sec("Best selling items");P.top.forEach(([n,v])=>row(p.fit(n,300,9.5)+"   ("+numFmt(v.qty)+" sold)",pnum(v.rev)+"   "+(v.profit<0?"loss ":"profit ")+pnum(v.profit)))}
+  y+=10;p.text(40,y+8,"Sales are shown without GST. Cost of goods uses the cost price saved with each item when the invoice was made.",{size:7.5,color:MUT});
+  return p.build("Account Ledger profit and loss - prepared from entries on this phone")}
+
 /* ---------- lock ---------- */
 let pinBuf="",bioPending=false;
 const FP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11v3a6 6 0 0 1-1.5 4"/><path d="M8.5 9.5A4 4 0 0 1 16 11v2.5a9 9 0 0 1-.8 3.7"/><path d="M5.5 15.5A9 9 0 0 0 6 11a6 6 0 0 1 10.5-4"/><path d="M19 9.5c.3.8.5 1.6.5 2.5v1"/><path d="M4 8a9 9 0 0 1 13-3.5"/></svg>';
@@ -1382,7 +1778,7 @@ window.ledgerScanResult=function(kind,data){
 /* ---------- events ---------- */
 function go(t){tab=t;try{if(location.hash!=="#"+t)history.replaceState(null,"","#"+t)}catch(e){}render();window.scrollTo(0,0)}
 function setAnswer(q){lastAnswer=ask(q);const el=$("#answer");if(el){el.innerHTML=lastAnswer;el.hidden=!lastAnswer}}
-const blank=()=>({accounts:[],txns:[],items:[],products:{},budgets:{},tax:{},cards:[],reminders:[],settings:{currency:S.settings.currency,name:S.settings.name,pinHash:S.settings.pinHash,bio:S.settings.bio}});
+const blank=()=>({accounts:[],txns:[],items:[],products:{},budgets:{},tax:{},cards:[],reminders:[],invoices:[],stock:[],bizExp:[],biz:{},settings:{currency:S.settings.currency,name:S.settings.name,pinHash:S.settings.pinHash,bio:S.settings.bio}});
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const act=el.dataset.act,id=el.dataset.id;
   switch(act){
     case"close":closeSheet();break;
@@ -1420,6 +1816,30 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
     case"budgets":budgetsSheet();break;
     case"savebud":{const nb={};CATS.expense.forEach((c,i)=>{const v=parseFloat($("#bud"+i).value.replace(/,/g,""));if(v>0)nb[c]=v});S.budgets=nb;save();closeSheet();render();toast("Budgets saved");break}
     case"settings":settingsSheet();break;
+    case"gobiz":closeSheet();go("biz");break;
+    case"bizset":bizSheet(false);break;
+    case"savebiz":saveBiz();break;
+    case"bt":BT=el.dataset.v;render();break;
+    case"newinv":invForm(null);break;
+    case"inv":invSheet(id);break;
+    case"editinv":invForm(id);break;
+    case"saveinv":saveInv();break;
+    case"delinv":delInv(id);break;
+    case"lnadd":IV.lines.push({item:"",name:"",qty:1,rate:"",gst:gstOn()?18:0,cost:0,unit:""});$("#ivLines").innerHTML=ivLinesHtml();ivRefresh();break;
+    case"lndel":IV.lines.splice(+id,1);$("#ivLines").innerHTML=ivLinesHtml();ivRefresh();break;
+    case"payinv":paySheet2(id);break;
+    case"dopayinv":doPayInv(id);break;
+    case"shareinv":{const iv=invById(id);if(iv)outPdf(iv.no+"-"+iv.cust.name.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,24)+".pdf",buildInvoice(iv));break}
+    case"newstk":stkForm(null);break;
+    case"stk":stkForm(id);break;
+    case"savestk":saveStk();break;
+    case"adjstk":{const x=stockById(id),d=parseFloat(($("#k_adj").value||"").replace(/,/g,""));if(x&&d){x.qty=R2((+x.qty||0)+d);save();render();stkForm(id);toast("Stock is now "+numFmt(x.qty)+" "+x.unit)}else toast("Type a number like 50 or -3");break}
+    case"delstk":confirmSheet("Delete this item?","It is removed from your stock list. Old invoices keep their lines.","Delete item",()=>{S.stock=S.stock.filter(x=>x.id!==id);save()});break;
+    case"newbexp":bexpForm(null);break;
+    case"bexp":bexpForm(id);break;
+    case"savebexp":saveBexp();break;
+    case"delbexp":confirmSheet("Delete this expense?","It is removed from the profit and loss. If it was taken from an account, that entry is removed too.","Delete expense",()=>{const e=S.bizExp.find(x=>x.id===id);if(e&&e.tx)S.txns=S.txns.filter(t=>t.id!==e.tx);S.bizExp=S.bizExp.filter(x=>x.id!==id);save()});break;
+    case"pnlpdf":{const r=pnlRange(BP);outPdf("Profit-and-loss-"+(r[2].replace(/\s+/g,"-"))+".pdf",buildPnl(r[0],r[1],r[2]));break}
     case"profile":profileSheet();break;
     case"card":cardSheet(id);break;
     case"newcard":cardForm(null);break;
@@ -1460,6 +1880,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
   }});
 document.addEventListener("submit",e=>{if(e.target.dataset.form==="ask"){e.preventDefault();setAnswer($("#askIn").value)}});
 document.addEventListener("input",e=>{const id=e.target.id;
+  if(id&&IV&&(/^ln_[nqrg]_\d+$/.test(id)||id==="iDisc")){bizInput(e.target);return}
   if(id&&id.startsWith("tx_")&&id!=="tx_fy"&&id!=="tx_age"){taxInput(id,e.target.value);return}
   if(id==="stF"||id==="stT"){stmtPreview();return}
   if(id==="cNum"){const d=e.target.value.replace(/\D/g,"").slice(0,19);e.target.value=d.length>4?fmtNum(d):d;return}
@@ -1470,6 +1891,9 @@ document.addEventListener("input",e=>{const id=e.target.id;
     $("#smartHint").textContent=parts.length?"✓ Understood: "+parts.join(" · "):"Type it the way you'd say it. Ledger AI fills the form for you."}
   else if(id==="fNote"&&F&&!F.catManual&&F.type!=="transfer"){const c=guessCategory(e.target.value,F.type);if(c&&c!==F.category){F.category=c;renderCats()}}});
 document.addEventListener("change",e=>{const id=e.target.id;
+  if(id&&id.startsWith("ln_p_")&&IV){bizPick(e.target);return}
+  if(id==="bpP"){BP=e.target.value;render();return}
+  if(id==="iPaidNow"){$("#iPayWrap").hidden=!e.target.checked;return}
   if(id==="tx_fy"){itrSheet(+e.target.value);return}
   if(id==="tx_age"){taxInput(id,e.target.value);return}
   if(id==="stP"){$("#stCustom").hidden=e.target.value!=="custom";stmtPreview();return}
@@ -1480,14 +1904,14 @@ document.addEventListener("change",e=>{const id=e.target.id;
   if(id==="afAcc"){AF.acc=e.target.value;renderActList()}
   if(id==="rsFile"&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$("#rs").value=r.result;$("#rsErr").textContent="File loaded. Tap Restore backup."};r.readAsText(e.target.files[0])}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["home","accounts","activity","insights","bills"].includes(h)&&h!==tab){tab=h;render()}});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["home","accounts","activity","insights","bills","biz"].includes(h)&&h!==tab){tab=h;render()}});
 window.ledgerUpdateReady=function(){const t=$("#toast");t.innerHTML="New version ready · <u>Tap to update</u>";t.hidden=false;clearTimeout(toast.t);t.style.cursor="pointer";t.onclick=()=>{try{KoshAndroid.reload()}catch(e){location.reload()}}};
 window.koshBack=function(){if(!$("#lock").hidden)return false;if(!$("#sheet").hidden){closeSheet();return true}if(tab!=="home"){go("home");return true}return false};
 
-const h0=location.hash.slice(1);if(["home","accounts","activity","insights","bills"].includes(h0))tab=h0;
+const h0=location.hash.slice(1);if(["home","accounts","activity","insights","bills","biz"].includes(h0))tab=h0;
 setFmt();render();if(S.settings.pinHash)showLock();syncNotif();window.ledgerCheckTab();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){syncNotif();window.ledgerCheckTab();if(tab==="bills"||tab==="home"){const y=scrollY;render();scrollTo(0,y)}}});
-window.__kosh={remList,notifItems,dueText,addMonths,nextDay,itrCalc,stmtData,buildStatement,parseReceipt,handleBarcode,parseSmart,ask,insights,totals,range,wealth,dues,get S(){return S}};
+window.__kosh={invCalc,buildInvoice,buildPnl,bizPnl,inWords,upiLink,remList,notifItems,dueText,addMonths,nextDay,itrCalc,stmtData,buildStatement,parseReceipt,handleBarcode,parseSmart,ask,insights,totals,range,wealth,dues,get S(){return S}};
 })();
 </script>
 </body></html>

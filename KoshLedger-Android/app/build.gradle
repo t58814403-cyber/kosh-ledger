@@ -6,8 +6,8 @@ android {
         applicationId "app.kosh.ledger"
         minSdk 24
         targetSdk 34
-        versionCode 8
-        versionName "7.0"
+        versionCode 9
+        versionName "8.0"
     }
     signingConfigs {
         fixed {
